@@ -1,0 +1,68 @@
+---
+/**
+ * HoursGroups — compressed weekly opening hours for the footer.
+ *
+ * Days sharing one schedule collapse into a single row, so a normal week reads
+ * as three or four entries instead of seven. Grouping happens in
+ * `groupBusinessHours()` (pure, unit-tested); this file only renders it.
+ *
+ * Behaviour worth knowing:
+ * - Absent days are skipped — no data is not a closure, so nothing is claimed.
+ * - An empty schedule renders nothing at all, matching the previous
+ *   `todayHours && …` guard it replaced.
+ * - A lone day keeps its full name ("Domingo"); several days become the
+ *   abbreviated list ("Lun, Mar, Mie").
+ * - Closed groups print "DESCANSAMOS" and never touch their `open` / `close`,
+ *   which are `null` by contract.
+ *
+ * Props:
+ * - `businessHours` — weekly schedule the page loaded (F5)
+ * - `showIcon`      — render the leading clock glyph (S6); default on
+ * - `class`         — extra classes for the list (sizing / spacing / colour)
+ */
+import Clock from '../icons/clock.astro';
+import { groupBusinessHours } from '../services/business-hours.service.js';
+import { timeFormat } from '../utils/format.js';
+import type { BusinessHours } from '../types/menu';
+
+interface Props {
+  businessHours?: BusinessHours;
+  showIcon?: boolean;
+  class?: string;
+}
+
+const {
+  businessHours = {},
+  showIcon = true,
+  class: className = '',
+} = Astro.props;
+
+const groups = groupBusinessHours(businessHours);
+---
+
+{
+  groups.length > 0 && (
+    <ul data-hours-groups class:list={['flex flex-col gap-3', className]}>
+      {groups.map((group) => (
+        <li class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2">
+          <span class="flex items-center justify-center gap-2">
+            {showIcon && <Clock class="w-4 h-4 shrink-0 text-accent" />}
+            <span class="font-bold uppercase tracking-wide text-accent">
+              {group.label}
+            </span>
+          </span>
+          <span
+            class:list={[
+              'mt-1 block text-lg font-bold',
+              group.isOpen ? 'text-white' : 'text-red-500',
+            ]}
+          >
+            {group.isOpen
+              ? `${timeFormat(group.open ?? '')} - ${timeFormat(group.close ?? '')}`
+              : 'DESCANSAMOS'}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}

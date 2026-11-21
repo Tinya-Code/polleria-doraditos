@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { isOpenAt } from '../src/storefront/services/business-hours.service.js';
+import { groupBusinessHours, isOpenAt } from '../src/storefront/services/business-hours.service.js';
 
 const CHROME_PATH =
   process.env.CHROME_PATH ||
@@ -61,6 +61,36 @@ class CDPClient {
 }
 
 async function runSmoke() {
+  // 0. Compressed weekly hours — pure assertions, before any browser work so a
+  //    grouping regression fails fast and without Chrome.
+  console.log('=== Checking business-hours grouping ===');
+  const groups = groupBusinessHours(settingsFixture.business_hours);
+  for (const group of groups) {
+    console.log(
+      '  [PASS]',
+      group.label,
+      '->',
+      group.isOpen ? `${group.open} - ${group.close}` : 'DESCANSAMOS',
+    );
+  }
+  // S8/S9: identical schedules merge across non-adjacent days; the fixed
+  // Wednesday (23:30) rejoins the main bucket instead of splitting off.
+  assert.deepEqual(
+    groups.map((g) => g.keys.join('+')),
+    ['mon+tue+wed+thu+sat', 'fri', 'sun'],
+    'weekly grouping changed',
+  );
+  assert.deepEqual(
+    groups.map((g) => g.label),
+    ['Lun, Mar, Mie, Jue, Sáb', 'Viernes', 'Domingo'],
+    'group labels changed (S4/S10: single day keeps its full name)',
+  );
+  // S4: a closed group carries no times to render.
+  const closedGroup = groups.find((g) => !g.isOpen);
+  assert.ok(closedGroup, 'expected a closed group for Friday');
+  assert.equal(closedGroup.open, null);
+  assert.equal(closedGroup.close, null);
+
   const chrome = spawn(CHROME_PATH, [
     '--remote-debugging-port=9222',
     '--headless',
@@ -129,6 +159,22 @@ async function runSmoke() {
     })).result.value;
     console.log('  [PASS] Footer present:', footerPresent);
     assert.ok(footerPresent);
+
+    // 4b. Footer renders the compressed week, not only today (S1/S2/S8).
+    const footerHours = (await client.send('Runtime.evaluate', {
+      expression:
+        'Array.from(document.querySelectorAll("footer [data-hours-groups] li")).map((li) => li.textContent.replace(/\\s+/g, " ").trim())',
+    })).result.value;
+    console.log('  [PASS] Footer hours groups:', footerHours);
+    assert.deepEqual(
+      footerHours,
+      [
+        'Lun, Mar, Mie, Jue, Sáb 5:30 PM - 11:30 PM',
+        'Viernes DESCANSAMOS',
+        'Domingo 11:30 AM - 11:30 PM',
+      ],
+      'footer must render the compressed weekly schedule',
+    );
 
     // 5. Hero hours badge: payload embedded + state matches the visitor's clock
     const hoursPayloadPresent = (await client.send('Runtime.evaluate', {

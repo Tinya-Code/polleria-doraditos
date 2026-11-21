@@ -37,6 +37,7 @@ Fixtures touched (directly or transitively): `landing.json` (block layout), `set
 ## Chrome & extras
 
 - `Layout` + `SiteHeader` + `Footer` (footer background: `decorations.footer_bg` → `settings.footer_bg`).
+- `Footer` renders the compressed weekly schedule via `ui/hours-groups.astro`: `groupBusinessHours()` in `services/business-hours.service.js` buckets days by `isOpen` + `open` + `close` (ignoring adjacency), so `Lun, Mar, Mie, Jue, Sáb` collapse into one row, `Viernes` prints `DESCANSAMOS`, and `Domingo` keeps its own row. Days absent from `business_hours` are omitted — no data is not a closure.
 - `FlyerModal` pre-renders all `flyers` for click-to-open from media/flyer blocks.
 - Floating WhatsApp FAB (`#fab-whatsapp`, fixed bottom-right) — rendered only when `whatsappUrl` resolves.
 

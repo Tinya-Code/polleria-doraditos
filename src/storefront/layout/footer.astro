@@ -5,7 +5,7 @@
  * Props:
  * - `restaurant`    — profile (name, phone) loaded by the page
  * - `settings`      — v2 settings payload (social links)
- * - `businessHours` — weekly schedule; today's row renders from it
+ * - `businessHours` — weekly schedule; the compressed groups render from it
  * - `class`         — pass-through host classes
  *
  * The page loads every value once and passes it down (F5); this component
@@ -24,8 +24,7 @@ import TikTok from "../icons/tiktok.astro";
 import Phone from "../icons/phone.astro";
 import Star from "../icons/star.astro";
 import Utensils from "../icons/utensils.astro";
-import { timeFormat } from "../utils/format.js";
-import { weekDayKey } from "../services/business-hours.service.js";
+import HoursGroups from "../ui/hours-groups.astro";
 import type {
   BusinessHours,
   RestaurantProfile,
@@ -57,13 +56,10 @@ const socialMedia: Partial<SocialMedia> = settings?.social_media ?? {};
 const googleMapsUrl = settings?.google_maps ?? socialMedia.google_maps ?? null;
 const logoUrl = theme?.brand?.logo_url ?? null;
 const footerBg = theme?.page?.footer_bg ?? null;
-
-/** Opening schedule for today (`null` when the schedule never arrived). */
-const todayHours = businessHours[weekDayKey()] ?? null;
 ---
 
 <footer
-  class={`pt-12 md:pt-24 pb-6 bg-secondary border-t-[12px] border-primary rounded-t-[100px] overflow-hidden relative text-white ${hostClass}`}
+  class={`pt-12 md:pt-24  bg-secondary border-t-[12px] border-primary rounded-t-[100px] overflow-hidden relative text-white ${hostClass}`}
   style={footerBg
     ? `background-image: url(${footerBg}); background-size: cover; background-position: center;`
     : undefined}
@@ -73,7 +69,7 @@ const todayHours = businessHours[weekDayKey()] ?? null;
   <div class="max-w-7xl mx-auto px-8 relative z-10">
     <!-- Top Section: 3 Columns -->
     <div
-      class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-16 items-start pb-8 md:pb-20 border-b border-white/5"
+      class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-16 items-start pb-8 border-b border-white/5"
     >
       <!-- Left: Contact & Hours -->
       <div class="space-y-8 flex flex-col items-center text-center">
@@ -90,16 +86,10 @@ const todayHours = businessHours[weekDayKey()] ?? null;
           </a>
         </div>
 
-        {
-          todayHours && (
-            <div class="flex flex-col items-center">
-              <p class="text-md text-white/40">Horario de Hoy</p>
-              <p class="text-lg font-bold text-accent">
-                {timeFormat(todayHours.open)} — {timeFormat(todayHours.close)}
-              </p>
-            </div>
-          )
-        }
+        <HoursGroups
+          businessHours={businessHours}
+          class="w-full max-w-xs"
+        />
       </div>
 
       <!-- Center: Branding -->

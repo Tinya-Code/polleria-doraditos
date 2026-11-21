@@ -281,6 +281,23 @@ export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
  */
 export type BusinessHours = Partial<Record<WeekdayKey, DaySchedule>>;
 
+/**
+ * One compressed entry produced by `groupBusinessHours()`: every weekday in
+ * `keys` shares `isOpen` + `open` + `close`.
+ *
+ * `open` / `close` are `null` for a closed group — those days are bucketed on
+ * `isOpen` alone, so their times are not meaningful and must not be rendered.
+ * `label` is already resolved: a lone day keeps its full name, several days
+ * become the abbreviated list.
+ */
+export interface HoursGroup {
+  keys: WeekdayKey[];
+  label: string;
+  isOpen: boolean;
+  open: string | null;
+  close: string | null;
+}
+
 /** One selectable WhatsApp contact (`settings.whatsapp.contacts[]`). */
 export interface WhatsappContact {
   label: string;

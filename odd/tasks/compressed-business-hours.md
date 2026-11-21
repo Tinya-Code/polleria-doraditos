@@ -1,0 +1,106 @@
+# Feature: Horario semanal comprimido en el footer
+
+Objetivo: mostrar en el footer del menú la semana completa agrupada por horario
+idéntico, en vez del horario de hoy solo, como componente reutilizable aplicado
+tanto a este proyecto como al template base.
+Repos: `polleria-doraditos` (branch `main`) y `menu-base` (branch `main`).
+Estrategia de entrega: SIN COMMITS — el humano valida primero; los commits se
+deciden después. Runner de tests: `node:test` en `menu-base`; en este proyecto
+solo `npm run build` + `scripts/smoke.mjs`.
+
+## Specs
+
+### S1 — Mostrar la semana, no solo hoy
+Cita textual del usuario: "en el foter de la pagina del menu donde se maneja el
+tema de mostrar el horario se tendria que mostrar en ves de solo el horario del
+dia mostrarse el horario de todos los dias".
+
+Aceptación: el footer ya no renderiza únicamente `Horario de Hoy`; lista los
+días de la semana agrupados.
+
+### S2 — Comprimido, no listado
+Cita textual: "lo que pido no es un listado de todo el horario sino que un
+comprimido".
+
+Aceptación: días con el mismo horario comparten tarjeta; no hay 7 filas.
+
+### S3 — Agrupar por igual horario
+Cita textual: "habria que hacer un agrupador y mosrador de visibilidad osea
+hacer un componente para poder mostrarlo de esa forma osea agrupar si todos los
+dias se trabaja con el mismo horario poner asi".
+
+Aceptación: existe una función pura agrupadora y un componente que la consume.
+
+### S4 — Día no laborado
+Cita textual: "si el vienes no se trabaja ponerlo asi".
+
+Aceptación: un día con `isOpen: false` se etiqueta `DESCANSAMOS`.
+
+### S5 — Domingo con horario especial
+Cita textual: "y si el domingo creo hay un horaio especial tambien ponerlo y
+mostrarlo".
+
+Aceptación: un horario distinto genera su propia tarjeta.
+
+### S6 — Icono
+Cita textual: "ademas de eso se tendria que poner o dejar poner icono".
+
+Aceptación: el componente acepta un prop de icono (default activo) reutilizando
+`icons/clock.astro`.
+
+### S7 — Aplica también al template base
+Cita textual: "tambien se aplicara a la base del templat del proyecto base
+packages/create-digital-menu/".
+
+Aceptación: el cambio existe en
+`menu-base/packages/create-digital-menu/template/`, con su test y su scaffold
+verificados.
+
+### S8 — Regla de agrupación: por valor, sin contigüidad
+Respuesta del usuario: "Por valor, sin importar contigüidad".
+
+Aceptación: días con `isOpen`+`open`+`close` idénticos se agrupan aunque no sean
+consecutivos. El orden de las tarjetas es el de primera aparición en la semana
+`mon…sun`. Ejemplo aprobado: `LUN, MAR, MIE, JUE, SÁB` uniendo días separados
+por `VIERNES`.
+
+### S9 — Miércoles 22:30 es error de dato, pero el caso debe soportarse
+Respuesta del usuario: "es un error , si hay que ponerlo en 23:30 , pero
+considerando un casi que se podria hacer ? por que tambien puede pasar".
+
+Aceptación: `wed.close` pasa de `"22:30"` a `"23:30"` en
+`src/data/api/settings.json` de este proyecto; y la función agrupadora sigue
+debiendo emitir una tarjeta propia para cualquier día que genuinamente difiera.
+
+### S10 — Días en singular
+Respuesta del usuario: "va en singular".
+
+Aceptación: un grupo de un solo día muestra el nombre completo en singular
+mayúsculas (`VIERNES`, `DOMINGO`), no plural.
+
+## Tasks
+
+- **T1** · S8, S3 · menu-base · RED primero · crear `test/hours-groups.test.mjs` con los casos de agrupación, verlo fallar. → **HECHO** (RED observado: export inexistente).
+- **T2** · S8, S3, S10 · menu-base · implementar `groupBusinessHours()` + `short` en `WEEK_DAYS` → GREEN. → **HECHO** (7/7).
+- **T3** · S1, S4, S5, S6 · menu-base · `HoursGroup` + componente `ui/hours-groups.astro` + swap en `layout/footer.astro`. → **HECHO**.
+- **T4** · S7 · menu-base · `test/scaffold.test.mjs` copia el componente nuevo + `template/doc/`. → **HECHO** (11/11).
+- **T5** · S1-S6, S8-S10 · polleria · port de servicio, tipo y componente + swap en footer. → **HECHO** (archivos byte-idénticos al template).
+- **T6** · S9 · polleria · `settings.json` `wed.close` 22:30 → 23:30. → **HECHO**.
+- **T7** · S1-S6 · polleria · checks de la función en `scripts/smoke.mjs` + `doc/pages/`. → **HECHO** (aserciones puras + aserción 4b del DOM + nota en `doc/pages/index.md`).
+- **T8** · todo · ambos · `npm run build` en este proyecto, `node --test` en menu-base, verificación del HTML renderizado. Sin commits. → **HECHO con salvedad** (ver Log L6).
+
+## Log
+
+- **L1** (2026-11-18) — Solicitud original: "vamos a hacer una mejora que tambien se aplicara a la base del templat del proyecto base packages/create-digital-menu/ ahi se aplicariona los cambiosque quiero iopmetar en este proyecto, en el foter de la pagina del menu donde se maneja el tema de mostrar el horario se tendria que mostrar en ves de solo el horario del dia mostrarse el horario de todos los dias pero con un ligero cambio por que lo que pido no es un listado de todo el horario sino que un comprimido se tiene actualmete esto "business_hours": { "mon": { "isOpen": true, "open": "17:30", "close": "23:30" }, ... } , y se muestra asi en el footer del menu Horario de Hoy 5:30 PM — 11:30 PM deberia de ponerse podria mostrarse de esa forma [...] habria que hacer un agrupador y mosrador de visibilidad osea hacer un componente para poder mostrarlo de esa forma osea agrupar si todos los dias se trabaja con el mismo horario poner asi no, si el vienes no se trabaja ponerlo asi , y si el domingo creo hay un horaio especial tambien ponerlo y mostrarlo ademas de eso se tendria que poner o dejar poner icono . primero vamos con la planeacion que se estaria haciendo y que archivo se tocarian y por que se modificion como se maneja ahora"
+- **L2** (2026-11-21) — Decisión de agrupación: "Por valor, sin importar contigüidad".
+- **L3** (2026-11-21) — Decisión de dato: "es un error , si hay que ponerlo en 23:30 , pero considerando un casi que se podria hacer ? por que tambien puede pasar".
+- **L4** (2026-11-21) — "va en singular, los 2 commits no lo hagas por que primero voy a validar lo que hiciste para ver si esta bien despues de eso vamos a er si haces el commit" → implementación sin commits, validación humana pendiente.
+- **L5** (2026-11-21) — Plan aprobado con dos correcciones menores asumidas por el agente: singular y guión simple `-`. Decisión abierta: reutilizar el componente en `restaurant-closed-modal.astro` (pendiente de respuesta).
+- **L6** (2026-11-21) — Evidencia de verificación:
+  - `menu-base` `node --test` → **11/11 pass** (7 de agrupación + 4 de scaffold).
+  - `polleria` `npm run build` → **exit 0**.
+  - HTML renderizado (`dist/index.html` y `dist/menu/index.html`) → exactamente `['Lun, Mar, Mie, Jue, Sáb 5:30 PM - 11:30 PM', 'Viernes DESCANSAMOS', 'Domingo 11:30 AM - 11:30 PM']`; desapareció `Horario de Hoy`.
+  - Asérciones puras de agrupación en `smoke.mjs` → **PASS** (corren antes de Chrome).
+  - **Salvedad — smoke E2E no ejecutable en este entorno por tres causas preexistentes, ninguna causada por este cambio:** (a) `scripts/smoke.mjs:6` apunta a `chromium_headless_shell-1208` pero instalada está la 1254 (se salta con `CHROME_PATH`); (b) espera fija de 1200 ms en la línea 104 — carrera con el arranque de Chrome; (c) `scripts/smoke-data.json` es `{"smoke":"placeholder"}`, así que `expectations.landingCtaCards` es `undefined` y la sección 3 falla **antes** de llegar a la aserción 4b del footer. (c) es determinista e independiente del horario: el smoke no puede pasar en este repo tal como está. La aserción 4b se validó en su lugar extrayendo el DOM de los dos `dist/*.html`, con idéntico resultado.
+  - El template base **no tiene `node_modules`**, así que no se hizo `astro build` ahí; sus archivos compartidos son byte-idénticos a los de este proyecto (verificado con `diff`), que sí compila.
+  - **Sin commits** en ninguno de los dos repos, a petición del usuario (L4).
