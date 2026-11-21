@@ -4,8 +4,9 @@ Objetivo: mostrar en el footer del menú la semana completa agrupada por horario
 idéntico, en vez del horario de hoy solo, como componente reutilizable aplicado
 tanto a este proyecto como al template base.
 Repos: `polleria-doraditos` (branch `main`) y `menu-base` (branch `main`).
-Estrategia de entrega: SIN COMMITS — el humano valida primero; los commits se
-deciden después. Runner de tests: `node:test` en `menu-base`; en este proyecto
+Estrategia de entrega: commits hechos tras validación humana — `menu-base`
+`994a5dc`, `polleria-doraditos` `3606751`. Commits del modal (L8) pendientes de
+validación. Runner de tests: `node:test` en `menu-base`; en este proyecto
 solo `npm run build` + `scripts/smoke.mjs`.
 
 ## Specs
@@ -94,7 +95,7 @@ mayúsculas (`VIERNES`, `DOMINGO`), no plural.
 - **L1** (2026-11-18) — Solicitud original: "vamos a hacer una mejora que tambien se aplicara a la base del templat del proyecto base packages/create-digital-menu/ ahi se aplicariona los cambiosque quiero iopmetar en este proyecto, en el foter de la pagina del menu donde se maneja el tema de mostrar el horario se tendria que mostrar en ves de solo el horario del dia mostrarse el horario de todos los dias pero con un ligero cambio por que lo que pido no es un listado de todo el horario sino que un comprimido se tiene actualmete esto "business_hours": { "mon": { "isOpen": true, "open": "17:30", "close": "23:30" }, ... } , y se muestra asi en el footer del menu Horario de Hoy 5:30 PM — 11:30 PM deberia de ponerse podria mostrarse de esa forma [...] habria que hacer un agrupador y mosrador de visibilidad osea hacer un componente para poder mostrarlo de esa forma osea agrupar si todos los dias se trabaja con el mismo horario poner asi no, si el vienes no se trabaja ponerlo asi , y si el domingo creo hay un horaio especial tambien ponerlo y mostrarlo ademas de eso se tendria que poner o dejar poner icono . primero vamos con la planeacion que se estaria haciendo y que archivo se tocarian y por que se modificion como se maneja ahora"
 - **L2** (2026-11-21) — Decisión de agrupación: "Por valor, sin importar contigüidad".
 - **L3** (2026-11-21) — Decisión de dato: "es un error , si hay que ponerlo en 23:30 , pero considerando un casi que se podria hacer ? por que tambien puede pasar".
-- **L4** (2026-11-21) — "va en singular, los 2 commits no lo hagas por que primero voy a validar lo que hiciste para ver si esta bien despues de eso vamos a er si haces el commit" → implementación sin commits, validación humana pendiente.
+- **L4** (2026-11-21) — "va en singular, los 2 commits no lo hagas por que primero voy a validar lo que hiciste para ver si esta bien despues de eso vamos a er si haces el commit" → tras validar, el usuario autorizó los commits.
 - **L5** (2026-11-21) — Plan aprobado con dos correcciones menores asumidas por el agente: singular y guión simple `-`. Decisión abierta: reutilizar el componente en `restaurant-closed-modal.astro` (pendiente de respuesta).
 - **L6** (2026-11-21) — Evidencia de verificación:
   - `menu-base` `node --test` → **11/11 pass** (7 de agrupación + 4 de scaffold).
@@ -103,4 +104,5 @@ mayúsculas (`VIERNES`, `DOMINGO`), no plural.
   - Asérciones puras de agrupación en `smoke.mjs` → **PASS** (corren antes de Chrome).
   - **Salvedad — smoke E2E no ejecutable en este entorno por tres causas preexistentes, ninguna causada por este cambio:** (a) `scripts/smoke.mjs:6` apunta a `chromium_headless_shell-1208` pero instalada está la 1254 (se salta con `CHROME_PATH`); (b) espera fija de 1200 ms en la línea 104 — carrera con el arranque de Chrome; (c) `scripts/smoke-data.json` es `{"smoke":"placeholder"}`, así que `expectations.landingCtaCards` es `undefined` y la sección 3 falla **antes** de llegar a la aserción 4b del footer. (c) es determinista e independiente del horario: el smoke no puede pasar en este repo tal como está. La aserción 4b se validó en su lugar extrayendo el DOM de los dos `dist/*.html`, con idéntico resultado.
   - El template base **no tiene `node_modules`**, así que no se hizo `astro build` ahí; sus archivos compartidos son byte-idénticos a los de este proyecto (verificado con `diff`), que sí compila.
-  - **Sin commits** en ninguno de los dos repos, a petición del usuario (L4).
+  - **Sin commits en ninguno de los dos repos** — actualizado en L7 tras la validación del usuario.
+- **L7** (2026-11-21) — Commits creados tras validación: `menu-base` `994a5dc feat(template): render compressed weekly hours in the footer`, `polleria-doraditos` `3606751 feat(footer): show the whole week compressed instead of today only`. `.atl/` de menu-base excluido (no pertenece a esta feature). Antes de commitear se portó al template los cambios de estilo que el usuario hizo en polleria (`hours-groups`: `px-5 py-3`→`px-4 py-2` y `text-white/60`→`text-red-500`; footer: quitar `pb-6`), y se resolvió con él la clase inválida `pb-8 0` → `pb-8` en ambos repos (`menu-base` pasó de `pb-20` a `pb-8`).
