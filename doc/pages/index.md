@@ -38,6 +38,7 @@ Fixtures touched (directly or transitively): `landing.json` (block layout), `set
 
 - `Layout` + `SiteHeader` + `Footer` (footer background: `decorations.footer_bg` → `settings.footer_bg`).
 - `Footer` renders the compressed weekly schedule via `ui/hours-groups.astro`: `groupBusinessHours()` in `services/business-hours.service.js` buckets days by `isOpen` + `open` + `close` (ignoring adjacency), so `Lun, Mar, Mie, Jue, Sáb` collapse into one row, `Viernes` prints `DESCANSAMOS`, and `Domingo` keeps its own row. Days absent from `business_hours` are omitted — no data is not a closure.
+- The same component feeds `ui/restaurant-closed-modal.astro` with `tone="on-light"`. `tone` is required there: the modal sheet is `bg-white`, and the default `on-dark` palette would render the open hours `text-white` on white. `on-light` swaps to `text-secondary` / `border-secondary/10` / `bg-secondary/5`.
 - `FlyerModal` pre-renders all `flyers` for click-to-open from media/flyer blocks.
 - Floating WhatsApp FAB (`#fab-whatsapp`, fixed bottom-right) — rendered only when `whatsappUrl` resolves.
 

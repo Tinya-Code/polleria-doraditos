@@ -79,6 +79,21 @@ Respuesta del usuario: "va en singular".
 Aceptación: un grupo de un solo día muestra el nombre completo en singular
 mayúsculas (`VIERNES`, `DOMINGO`), no plural.
 
+### S11 — El modal de horarios reutiliza el mismo componente
+Cita textual: "en el modal que aparece donde se muestran las horas en forma de
+listado, tambien tendria o se utilizario el componete creado de hoursgoup que
+creo que es mejor para representar la horay demas asi que tambien vamos a
+ponerlo ahi en los 2 proyecto".
+
+Respuesta del usuario a la pregunta de contraste: "Prop `tone` (recomendado)".
+
+Aceptación: `ui/restaurant-closed-modal.astro` renderiza `HoursGroups` con
+`tone="on-light"` en lugar de su listado de 7 filas, en ambos repos. El
+componente gana `tone?: 'on-dark' | 'on-light'` con default `on-dark`, y
+`on-light` sustituye `text-white`/`bg-white/5`/`border-white/10`/`text-accent`
+por `text-secondary`/`bg-secondary/5`/`border-secondary/10`/`text-secondary/70`
+— sin ese prop el horario abierto saldría blanco sobre la hoja blanca.
+
 ## Tasks
 
 - **T1** · S8, S3 · menu-base · RED primero · crear `test/hours-groups.test.mjs` con los casos de agrupación, verlo fallar. → **HECHO** (RED observado: export inexistente).
@@ -88,7 +103,8 @@ mayúsculas (`VIERNES`, `DOMINGO`), no plural.
 - **T5** · S1-S6, S8-S10 · polleria · port de servicio, tipo y componente + swap en footer. → **HECHO** (archivos byte-idénticos al template).
 - **T6** · S9 · polleria · `settings.json` `wed.close` 22:30 → 23:30. → **HECHO**.
 - **T7** · S1-S6 · polleria · checks de la función en `scripts/smoke.mjs` + `doc/pages/`. → **HECHO** (aserciones puras + aserción 4b del DOM + nota en `doc/pages/index.md`).
-- **T8** · todo · ambos · `npm run build` en este proyecto, `node --test` en menu-base, verificación del HTML renderizado. Sin commits. → **HECHO con salvedad** (ver Log L6).
+- **T8** · todo · ambos · `npm run build` en este proyecto, `node --test` en menu-base, verificación del HTML renderizado. → **HECHO con salvedad** (ver Log L6).
+- **T9** · S11 · ambos · `tone` en `hours-groups.astro` + `restaurant-closed-modal.astro` delega al componente + docs. → **HECHO, SIN COMMIT** — pendiente de que el usuario vea el resultado (L8).
 
 ## Log
 
@@ -96,7 +112,7 @@ mayúsculas (`VIERNES`, `DOMINGO`), no plural.
 - **L2** (2026-11-21) — Decisión de agrupación: "Por valor, sin importar contigüidad".
 - **L3** (2026-11-21) — Decisión de dato: "es un error , si hay que ponerlo en 23:30 , pero considerando un casi que se podria hacer ? por que tambien puede pasar".
 - **L4** (2026-11-21) — "va en singular, los 2 commits no lo hagas por que primero voy a validar lo que hiciste para ver si esta bien despues de eso vamos a er si haces el commit" → tras validar, el usuario autorizó los commits.
-- **L5** (2026-11-21) — Plan aprobado con dos correcciones menores asumidas por el agente: singular y guión simple `-`. Decisión abierta: reutilizar el componente en `restaurant-closed-modal.astro` (pendiente de respuesta).
+- **L5** (2026-11-21) — Plan aprobado con dos correcciones menores asumidas por el agente: singular y guión simple `-`. La decisión que quedaba abierta (reutilizar el componente en `restaurant-closed-modal.astro`) se resolvió afirmativamente en L8.
 - **L6** (2026-11-21) — Evidencia de verificación:
   - `menu-base` `node --test` → **11/11 pass** (7 de agrupación + 4 de scaffold).
   - `polleria` `npm run build` → **exit 0**.
@@ -106,3 +122,4 @@ mayúsculas (`VIERNES`, `DOMINGO`), no plural.
   - El template base **no tiene `node_modules`**, así que no se hizo `astro build` ahí; sus archivos compartidos son byte-idénticos a los de este proyecto (verificado con `diff`), que sí compila.
   - **Sin commits en ninguno de los dos repos** — actualizado en L7 tras la validación del usuario.
 - **L7** (2026-11-21) — Commits creados tras validación: `menu-base` `994a5dc feat(template): render compressed weekly hours in the footer`, `polleria-doraditos` `3606751 feat(footer): show the whole week compressed instead of today only`. `.atl/` de menu-base excluido (no pertenece a esta feature). Antes de commitear se portó al template los cambios de estilo que el usuario hizo en polleria (`hours-groups`: `px-5 py-3`→`px-4 py-2` y `text-white/60`→`text-red-500`; footer: quitar `pb-6`), y se resolvió con él la clase inválida `pb-8 0` → `pb-8` en ambos repos (`menu-base` pasó de `pb-20` a `pb-8`).
+- **L8** (2026-11-21) — "en el modal que aparece donde se muestran las horas en forma de listado, tambien tendria o se utilizario el componete creado de hoursgoup ... vamos a ponerlo ahi en los 2 proyecto, primero realiza el cambio que hice en el otro proyecto y ademas realiza los commits despues vas a realizar el cambio que te dije, despues de yo ver el resultado te pedire que hagas el commit" → commits hechos (L7); luego T9. El modal era `bg-white` y el componente usaba `text-white`, así que el horario abierto habría salido invisible; se preguntó y el usuario eligió el prop `tone`. Implementado en ambos repos con `tone="on-light"`. Evidencia: `dist/menu/index.html` tiene `data-tone="on-dark"` (footer) y `data-tone="on-light"` (modal), sin `text-white` dentro del bloque claro; aserción 4b del footer intacta; `node --test` 11/11; `npm run build` exit 0. **Cambio de copy visible:** el modal ya no dice "Cerrado" sino "DESCANSAMOS" (lo hereda del componente). **Sin commit** — el usuario pedirá el commit después de verlo.

@@ -1,6 +1,6 @@
 ---
 /**
- * HoursGroups — compressed weekly opening hours for the footer.
+ * HoursGroups — compressed weekly opening hours.
  *
  * Days sharing one schedule collapse into a single row, so a normal week reads
  * as three or four entries instead of seven. Grouping happens in
@@ -15,9 +15,15 @@
  * - Closed groups print "DESCANSAMOS" and never touch their `open` / `close`,
  *   which are `null` by contract.
  *
+ * `tone` picks the palette for the surface the list sits on. The default
+ * `on-dark` assumes a dark background (footer). `on-light` swaps every colour
+ * for the light sheet used by the closed-hours modal — without it, the open
+ * hours would render `text-white` on `bg-white` and be unreadable.
+ *
  * Props:
  * - `businessHours` — weekly schedule the page loaded (F5)
  * - `showIcon`      — render the leading clock glyph (S6); default on
+ * - `tone`          — `'on-dark'` (default) | `'on-light'`
  * - `class`         — extra classes for the list (sizing / spacing / colour)
  */
 import Clock from '../icons/clock.astro';
@@ -25,36 +31,59 @@ import { groupBusinessHours } from '../services/business-hours.service.js';
 import { timeFormat } from '../utils/format.js';
 import type { BusinessHours } from '../types/menu';
 
+type Tone = 'on-dark' | 'on-light';
+
 interface Props {
   businessHours?: BusinessHours;
   showIcon?: boolean;
+  tone?: Tone;
   class?: string;
 }
 
 const {
   businessHours = {},
   showIcon = true,
+  tone = 'on-dark',
   class: className = '',
 } = Astro.props;
+
+/**
+ * Per-surface palette. Every value is a complete literal class string so the
+ * Tailwind scanner can see it — never build these by concatenation.
+ */
+const palette =
+  tone === 'on-light'
+    ? {
+        item: 'border-secondary/10 bg-secondary/5',
+        meta: 'text-secondary/70',
+        open: 'text-secondary',
+        closed: 'text-red-500',
+      }
+    : {
+        item: 'border-white/10 bg-white/5',
+        meta: 'text-accent',
+        open: 'text-white',
+        closed: 'text-red-500',
+      };
 
 const groups = groupBusinessHours(businessHours);
 ---
 
 {
   groups.length > 0 && (
-    <ul data-hours-groups class:list={['flex flex-col gap-3', className]}>
+    <ul data-hours-groups data-tone={tone} class:list={['flex flex-col gap-3', className]}>
       {groups.map((group) => (
-        <li class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2">
+        <li class:list={['rounded-2xl border px-4 py-2', palette.item]}>
           <span class="flex items-center justify-center gap-2">
-            {showIcon && <Clock class="w-4 h-4 shrink-0 text-accent" />}
-            <span class="font-bold uppercase tracking-wide text-accent">
+            {showIcon && <Clock class:list={['w-4 h-4 shrink-0', palette.meta]} />}
+            <span class:list={['font-bold uppercase tracking-wide', palette.meta]}>
               {group.label}
             </span>
           </span>
           <span
             class:list={[
               'mt-1 block text-lg font-bold',
-              group.isOpen ? 'text-white' : 'text-red-500',
+              group.isOpen ? palette.open : palette.closed,
             ]}
           >
             {group.isOpen
