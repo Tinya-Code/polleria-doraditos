@@ -9,7 +9,7 @@
         "alt": "Super Combo — Doraditos"
       },
       "includes": ["1 Pollo", "1/2 Pollo", "Papas", "Ensalada", "Cremas"],
-      "price": 80.0,
+      "price": 85.0,
       "price_before": null,
       "card": "combo-card-pizza"
     },
@@ -22,7 +22,7 @@
         "alt": "Combo Doradito — Doraditos"
       },
       "includes": ["1 Pollo", "Papa", "Ensalada", "Cremas", "Gaseosa 1.5 Lt o 1/4 Pollo"],
-      "price": 75.0,
+      "price": 8.0,
       "price_before": null,
       "card": "combo-card-pizza"
     },
@@ -35,7 +35,7 @@
         "alt": "Combo Familiar — Doraditos"
       },
       "includes": ["1 Pollo", "Papa", "Ensalada", "Cremas", "Gaseosa 1.5 Lt."],
-      "price": 65.0,
+      "price": 70.0,
       "price_before": null,
       "card": "combo-card-pizza"
     },
@@ -48,7 +48,7 @@
         "alt": "Combo Dúo — Doraditos"
       },
       "includes": ["1/2 Pollo", "Cremas", "Ensalada", "Papa", "Gaseosa Gordita"],
-      "price": 33.90,
+      "price": 35.0,
       "price_before": null,
       "card": "combo-card-pizza"
     },
@@ -61,7 +61,7 @@
         "alt": "Combo Personal — Doraditos"
       },
       "includes": ["1/4 de Pollo", "Gaseosa Personal"],
-      "price": 18.0,
+      "price": 19.0,
       "price_before": null,
       "card": "combo-card-pizza"
     }
