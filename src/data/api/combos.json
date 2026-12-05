@@ -22,7 +22,7 @@
         "alt": "Combo Doradito — Doraditos"
       },
       "includes": ["1 Pollo", "Papa", "Ensalada", "Cremas", "Gaseosa 1.5 Lt o 1/4 Pollo"],
-      "price": 8.0,
+      "price": 80.0,
       "price_before": null,
       "card": "combo-card-pizza"
     },
