@@ -93,7 +93,7 @@
 
                   "alt": "Broaster Pecho — Doraditos"
                 },
-                "price": 13.0,
+                "price": 15.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -110,7 +110,7 @@
 
                   "alt": "Broaster Pierna — Doraditos"
                 },
-                "price": 10.0,
+                "price": 13.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -127,7 +127,7 @@
 
                   "alt": "Broaster Entrepierna — Doraditos"
                 },
-                "price": 11.0,
+                "price": 13.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -144,7 +144,7 @@
 
                   "alt": "Broaster a lo Mostro — Doraditos"
                 },
-                "price": 15.0,
+                "price": 17.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": true,
@@ -161,7 +161,7 @@
 
                   "alt": "Salchipapas — Doraditos"
                 },
-                "price": 10.0,
+                "price": 12.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -178,7 +178,7 @@
 
                   "alt": "Salchipollo 1/4 — Doraditos"
                 },
-                "price": 20.0,
+                "price": 22.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -195,7 +195,7 @@
 
                   "alt": "Salchipollo 1/8 — Doraditos"
                 },
-                "price": 15.0,
+                "price": 16.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -405,7 +405,7 @@
 
                   "alt": "Mostrito 1/8 Pollo — Doraditos"
                 },
-                "price": 12.0,
+                "price": 14.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -435,7 +435,7 @@
                   "url": "/images/menu/chaufas/chaufa-carne.webp",
                   "alt": "Chaufa de Carne — Doraditos"
                 },
-                "price": 14.0,
+                "price": 13.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -450,7 +450,7 @@
                   "url": "/images/menu/chaufas/chaufa-mixto.webp",
                   "alt": "Chaufa Mixto — Doraditos"
                 },
-                "price": 14.0,
+                "price": 13.0,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
