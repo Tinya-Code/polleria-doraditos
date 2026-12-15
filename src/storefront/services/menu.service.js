@@ -1,6 +1,14 @@
 import { api } from './api.js';
+import { ApiTransportError, isApiTransportError } from './api-client.js';
 import { parseFixture } from '../schemas';
-import { ENDPOINTS, loadFixture, resolveLocal } from '../data/endpoints.js';
+import { ENDPOINTS, loadFixture } from '../data/endpoints.js';
+
+function readEnv(name) {
+  return (
+    import.meta.env?.[name] ??
+    (typeof process !== 'undefined' ? process.env?.[name] : undefined)
+  );
+}
 
 // ─── Data mode ────────────────────────────────────────────────────────────────
 // `local` (default): reads v2 JSON fixtures from `src/data/api/`.
@@ -9,7 +17,9 @@ import { ENDPOINTS, loadFixture, resolveLocal } from '../data/endpoints.js';
 // Set PUBLIC_DATA_MODE=api in .env (or host env) to enable the remote API.
 // No env var → local mode, so the app works out of the box without config.
 /** @type {boolean} */
-const IS_LOCAL = import.meta.env.PUBLIC_DATA_MODE !== 'api';
+const IS_LOCAL = readEnv('PUBLIC_DATA_MODE') !== 'api';
+/** @type {boolean} */
+const ALLOW_API_FALLBACK = readEnv('PUBLIC_API_ALLOW_FALLBACK') === 'true';
 
 // ─── v1 → v2 adapters (TEMP) ─────────────────────────────────────────────────
 // Delete these when GAS emits the v2 payload (doc/proposal-api-v2.md §5).
@@ -261,14 +271,43 @@ async function resolveResource(name) {
   if (!entry.enabled) return entry.fallback;
 
   if (isLocalEntry(entry)) return loadFixture(entry.fixture) ?? entry.fallback;
-  if (!entry.resource) return entry.fallback;
+  if (!entry.resource) {
+    if (!ALLOW_API_FALLBACK) {
+      throw new ApiTransportError(
+        `[MenuService] "${name}" has no remote resource configured for PUBLIC_DATA_MODE=api.`,
+      );
+    }
+    return entry.fallback;
+  }
 
   try {
+    if (entry.resource.startsWith('/public/')) {
+      return await api.gasGet(entry.resource);
+    }
     return await api.with('json', entry.resource).get();
   } catch (error) {
+    if (!ALLOW_API_FALLBACK) {
+      throw isApiTransportError(error)
+        ? error
+        : new ApiTransportError(`[MenuService] "${name}" remote request failed.`, { cause: error });
+    }
     console.warn(`[MenuService] "${name}" request failed, using fallback.`, error);
     return entry.fallback;
   }
+}
+
+/**
+ * Resolve and validate a resource using its endpoint manifest entry.
+ * Works identically in local mode and remote GAS `/public/*` mode.
+ * @param {keyof typeof ENDPOINTS} name
+ * @returns {Promise<any>}
+ */
+export async function resolveParsedResource(name) {
+  const entry = ENDPOINTS[name];
+  const response = await resolveResource(name);
+  if (!response) return entry.fallback;
+  const label = isLocalEntry(entry) ? entry.fixture : `${entry.fixture || name} (api v2)`;
+  return entry.schema ? parseFixture(label, entry.schema, response) : response;
 }
 
 // ─── Price ranges (v1 adapter only) ─────────────────────────────────────────
@@ -302,10 +341,10 @@ export async function getMenu() {
   const entry = ENDPOINTS.menu;
   const response = await resolveResource('menu');
 
-  if (isLocalEntry(entry)) {
-    // Contract check on the raw fixture — before normalisation, so a missing
-    // `products` array fails the build instead of being silently filled.
-    const file = parseFixture(entry.fixture, entry.schema, response);
+  if (isLocalEntry(entry) || entry.resource?.startsWith('/public/')) {
+    // Contract check on the v2 payload (local fixture or GAS v2 endpoint).
+    const label = isLocalEntry(entry) ? entry.fixture : 'menu.json (api v2)';
+    const file = parseFixture(label, entry.schema, response);
     const blocks = file.data.blocks;
 
     return {
@@ -327,7 +366,7 @@ export async function getMenu() {
 
   // Contract check on the adapter output — wrapped into the file shape so the
   // ONE `menu.json` schema validates both origins (network fallback parses as []).
-  return parseFixture('menu.json (v2 output)', entry.schema, {
+  const validated = parseFixture('menu.json (v2 output)', entry.schema, {
     data: {
       blocks: blocks.map((block) => ({
         ...block,
@@ -338,6 +377,7 @@ export async function getMenu() {
       })),
     },
   });
+  return { blocks: validated.data.blocks };
 }
 
 /**
@@ -363,13 +403,11 @@ export async function getRestaurantInfo() {
 }
 
 /**
- * Page presentation (backgrounds + per-block decorative art) — always the
- * local fixture (manifest mode `'local'`; no remote endpoint exists yet).
+ * Page presentation (backgrounds + per-block decorative art).
  * @returns {Promise<import('../types/menu.js').Theme>}
  */
 export async function getTheme() {
-  // Fixture is wrapped (`{ data: <theme> }`), same convention as gallery.
-  return resolveLocal('theme').data;
+  return (await resolveParsedResource('theme')).data;
 }
 
 /**
@@ -380,7 +418,10 @@ export async function getCombos() {
   const entry = ENDPOINTS.combos;
   const response = await resolveResource('combos');
 
-  if (isLocalEntry(entry)) return parseFixture(entry.fixture, entry.schema, response);
+  if (isLocalEntry(entry) || entry.resource?.startsWith('/public/')) {
+    const label = isLocalEntry(entry) ? entry.fixture : 'combos.json (api v2)';
+    return parseFixture(label, entry.schema, response);
+  }
 
   // TEMP: v1→v2 adapter (network fallback already returned `{ data: [] }`).
   const items = Array.isArray(response?.data) ? response.data : [];
@@ -397,7 +438,10 @@ export async function getPromotions() {
   const entry = ENDPOINTS.promotions;
   const response = await resolveResource('promotions');
 
-  if (isLocalEntry(entry)) return parseFixture(entry.fixture, entry.schema, response);
+  if (isLocalEntry(entry) || entry.resource?.startsWith('/public/')) {
+    const label = isLocalEntry(entry) ? entry.fixture : 'promotions.json (api v2)';
+    return parseFixture(label, entry.schema, response);
+  }
 
   // TEMP: v1→v2 adapter (network fallback already returned `{ data: [] }`).
   const items = Array.isArray(response?.data) ? response.data : [];
@@ -427,15 +471,15 @@ export async function loadMenu() {
 }
 
 /**
- * Load promotional flyers (manifest entry `'flyers'` — fixture only).
+ * Load promotional flyers.
  * @returns {Promise<import('../types/menu.js').FlyersConfig>}
  */
 export async function getFlyers() {
-  return resolveLocal('flyers');
+  return resolveParsedResource('flyers');
 }
 
 /**
- * Load gallery items (manifest entry `'gallery'` — fixture only).
+ * Load gallery items.
  * Supports image, video, and iframe embeds (YouTube, TikTok, Facebook).
  *
  * @returns {Promise<Array<import('../types/menu.js').GalleryCategory>>}
@@ -443,7 +487,7 @@ export async function getFlyers() {
 export async function getGallery() {
   // Missing fixture → empty list (silent transport fallback); a corrupt one
   // throws and fails the build.
-  const items = resolveLocal('gallery').data;
+  const items = (await resolveParsedResource('gallery')).data;
 
   const categoryMap = new Map();
   for (const item of items) {

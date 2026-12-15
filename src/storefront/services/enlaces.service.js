@@ -16,7 +16,7 @@
  *   "https://..." → external absolute URL — kept as-is
  */
 import { buildHrefResolver } from './resolve-href.js';
-import { resolveLocal } from '../data/endpoints.js';
+import { resolveParsedResource } from './menu.service.js';
 
 /**
  * @typedef {Object} EnlacesMeta
@@ -60,7 +60,7 @@ function resolveSublabel(sublabel, settings) {
  */
 export async function getEnlaces(settings, galleryItems = [], menuBlocks = []) {
   // Contract-validated fixture (missing file → the entry's meta/blocks fallback).
-  const config = resolveLocal('enlaces');
+  const config = await resolveParsedResource('enlaces');
   const resolve = buildHrefResolver(settings);
 
   const blocks = (config.blocks ?? [])

@@ -41,16 +41,16 @@ import {
 } from '../schemas';
 
 export const ENDPOINTS = {
-  // Remote-capable (mode 'auto' → fixture locally, GAS endpoint in api mode).
+  // Remote-capable (mode 'auto' → fixture locally, GAS /public/* endpoint in api mode).
   menu: {
     enabled: true,
     mode: 'auto',
     fixture: 'menu.json',
-    resource: 'menu',
+    resource: '/public/menu',
     schema: menuFileSchema,
     fallback: { data: { blocks: [] } },
   },
-  /** Raw v1 price ranges — TEMP join input for the menu adapter, no v2 schema. */
+  /** Raw v1 price ranges — TEMP join input for legacy v1 payloads only. */
   priceRanges: {
     enabled: true,
     mode: 'auto',
@@ -63,7 +63,7 @@ export const ENDPOINTS = {
     enabled: true,
     mode: 'auto',
     fixture: 'settings.json',
-    resource: 'settings',
+    resource: '/public/settings',
     schema: settingsFileSchema,
     fallback: null,
   },
@@ -71,7 +71,7 @@ export const ENDPOINTS = {
     enabled: true,
     mode: 'auto',
     fixture: 'combos.json',
-    resource: 'combos',
+    resource: '/public/combos',
     schema: combosFileSchema,
     fallback: { data: [] },
   },
@@ -79,17 +79,15 @@ export const ENDPOINTS = {
     enabled: true,
     mode: 'auto',
     fixture: 'promotions.json',
-    resource: 'promotions',
+    resource: '/public/promotions',
     schema: promotionsFileSchema,
     fallback: { data: [] },
   },
-
-  // Local-only for now (mode 'local' → the fixture, no endpoint declared).
   theme: {
     enabled: true,
-    mode: 'local',
+    mode: 'auto',
     fixture: 'theme.json',
-    resource: null,
+    resource: '/public/theme',
     schema: themeFileSchema,
     fallback: {
       data: {
@@ -112,34 +110,33 @@ export const ENDPOINTS = {
   },
   flyers: {
     enabled: true,
-    mode: 'local',
+    mode: 'auto',
     fixture: 'flyers.json',
-    resource: null,
+    resource: '/public/flyers',
     schema: flyersFileSchema,
-    // Kept exactly as the historical catch-default (no show_once_per_session).
-    fallback: { enabled: false, delay_seconds: 20, items: [] },
+    fallback: { enabled: false, delay_seconds: 20, show_once_per_session: true, items: [] },
   },
   gallery: {
     enabled: true,
-    mode: 'local',
+    mode: 'auto',
     fixture: 'gallery.json',
-    resource: null,
+    resource: '/public/gallery',
     schema: galleryFileSchema,
     fallback: { data: [] },
   },
   landing: {
     enabled: true,
-    mode: 'local',
+    mode: 'auto',
     fixture: 'landing.json',
-    resource: null,
+    resource: '/public/landing',
     schema: landingFileSchema,
     fallback: { meta: {}, blocks: [] },
   },
   enlaces: {
     enabled: true,
-    mode: 'local',
+    mode: 'auto',
     fixture: 'enlaces.json',
-    resource: null,
+    resource: '/public/enlaces',
     schema: enlacesFileSchema,
     fallback: { meta: { title: '', tagline: '', logo_url: null, theme: 'dark' }, blocks: [] },
   },

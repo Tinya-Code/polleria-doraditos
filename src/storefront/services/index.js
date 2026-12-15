@@ -6,6 +6,7 @@ import { getRestaurantData } from './restaurant.service.js';
 import { isOpenAt, weekDayKey } from './business-hours.service.js';
 import { getEnlaces } from './enlaces.service.js';
 import { getLanding } from './landing.service.js';
+import { isApiTransportError } from './api-client.js';
 import { isSchemaViolationError } from '../schemas';
 
 export {
@@ -40,12 +41,12 @@ export async function loadStorefront() {
   // Schema violations are contract failures and always fail the build.
   const [menuPayload, restaurantData, flyers, gallery] = await Promise.all([
     loadMenu().catch((error) => {
-      if (isSchemaViolationError(error)) throw error;
+      if (isSchemaViolationError(error) || isApiTransportError(error)) throw error;
       console.error('[loadStorefront] menu load failed:', error);
       return { blocks: [], combos: [], promotions: [], theme: {} };
     }),
     getRestaurantData().catch((error) => {
-      if (isSchemaViolationError(error)) throw error;
+      if (isSchemaViolationError(error) || isApiTransportError(error)) throw error;
       console.error('[loadStorefront] restaurant load failed:', error);
       return {
         info: null,
@@ -57,11 +58,11 @@ export async function loadStorefront() {
       };
     }),
     getFlyers().catch((error) => {
-      if (isSchemaViolationError(error)) throw error;
+      if (isSchemaViolationError(error) || isApiTransportError(error)) throw error;
       return { enabled: false, delay_seconds: 20, items: [] };
     }),
     getGallery().catch((error) => {
-      if (isSchemaViolationError(error)) throw error;
+      if (isSchemaViolationError(error) || isApiTransportError(error)) throw error;
       console.error('[loadStorefront] gallery load failed:', error);
       return [];
     }),

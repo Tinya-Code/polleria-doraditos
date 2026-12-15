@@ -18,7 +18,7 @@
  *   - "divider"      — Elegant spacing line
  */
 import { buildHrefResolver } from './resolve-href.js';
-import { resolveLocal } from '../data/endpoints.js';
+import { resolveParsedResource } from './menu.service.js';
 
 /**
  * @typedef {Object} LandingMeta
@@ -57,7 +57,7 @@ function defaultBlocks() {
  */
 export async function getLanding(settings, promotions = [], menuBlocks = []) {
   // Contract-validated fixture (missing file → the entry's `{meta,blocks}` fallback).
-  const config = resolveLocal('landing');
+  const config = await resolveParsedResource('landing');
   const resolve = buildHrefResolver(settings);
 
   // If `blocks` is not present, construct default blocks using legacy `media` key if present

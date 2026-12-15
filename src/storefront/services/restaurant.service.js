@@ -1,4 +1,5 @@
 import { getRestaurantInfo } from './menu.service.js';
+import { isApiTransportError } from './api-client.js';
 import { isSchemaViolationError } from '../schemas';
 
 /**
@@ -13,8 +14,8 @@ import { isSchemaViolationError } from '../schemas';
  */
 export async function getRestaurantData() {
   const info = await getRestaurantInfo().catch((error) => {
-    // Contract violations must fail the build — only transport failures fall back.
-    if (isSchemaViolationError(error)) throw error;
+    // Contract & API transport failures must fail the build — only local missing fixtures fall back.
+    if (isSchemaViolationError(error) || isApiTransportError(error)) throw error;
     console.warn('[RestaurantService] could not load restaurant info.', error);
     return null;
   });
