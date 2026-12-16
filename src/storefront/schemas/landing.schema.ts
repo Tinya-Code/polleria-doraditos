@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * `src/data/api/landing.json` — home page block list (`{ meta, blocks }`).
+ * `src/data/config/landing.json` — home page block list (`{ meta, blocks }`).
  *
  * Blocks are a discriminated union on `type`, mirroring the render switch in
  * `src/pages/index.astro` (hero | promotions | recommended | media |

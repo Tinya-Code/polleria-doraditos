@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * `src/data/api/theme.json` — page presentation: the backgrounds the layout
+ * `src/data/config/theme.json` — page presentation: the backgrounds the layout
  * renders, and the decorative art layered around the menu blocks.
  *
  * This file absorbs the former `decorations.json`. It is the SINGLE source of

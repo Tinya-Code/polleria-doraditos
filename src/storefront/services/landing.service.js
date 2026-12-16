@@ -1,7 +1,7 @@
 /**
  * Storefront — Landing Page Service (`/`).
  *
- * Loads the layout & block configuration from `src/data/api/landing.json`
+ * Loads the layout & block configuration from `src/data/config/landing.json`
  * and hydrates dynamic props (promotions, recommended products, media,
  * links resolved via live settings) so `src/pages/index.astro` is fully
  * data-driven, modular, and configurable from JSON.
