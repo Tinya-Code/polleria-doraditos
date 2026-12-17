@@ -22,9 +22,10 @@ import type { BusinessHours } from '../types/menu';
 
 interface Props {
   businessHours?: BusinessHours;
+  strictSchedule?: boolean;
 }
 
-const { businessHours = {} } = Astro.props;
+const { businessHours = {}, strictSchedule = true } = Astro.props;
 
 const hasHours = WEEK_DAYS.some((day) => businessHours[day.key]?.isOpen);
 ---
@@ -43,7 +44,7 @@ const hasHours = WEEK_DAYS.some((day) => businessHours[day.key]?.isOpen);
     <!-- Header -->
     <div class="px-6 py-4 flex items-center justify-between border-b-2 border-secondary/10 ">
       <h2 class="font-display text-slate-800 text-xl overflow-hidden text-ellipsis whitespace-nowrap">
-        Restaurante Cerrado
+        {strictSchedule ? "Restaurante Cerrado" : "Fuera de horario de atención"}
       </h2>
       <button
         data-closed-dismiss
@@ -58,12 +59,23 @@ const hasHours = WEEK_DAYS.some((day) => businessHours[day.key]?.isOpen);
     <!-- Content -->
     <div class="grow overflow-y-auto pt-4">
       <div class="flex flex-col items-center text-center ">
-        <div class="w-18 h-18 bg-red-100 rounded-full flex items-center justify-center mb-4 text-red-500">
+        <div
+          class:list={[
+            "w-18 h-18 rounded-full flex items-center justify-center mb-4",
+            strictSchedule ? "bg-red-100 text-red-500" : "bg-amber-100 text-amber-600",
+          ]}
+        >
           <Clock class="w-14 h-14" />
         </div>
-        <h3 class="text-xl font-bold text-secondary mb-2">¡Lo sentimos!</h3>
+        <h3 class="text-xl font-bold text-secondary mb-2">
+          {strictSchedule ? "¡Lo sentimos!" : "Estamos fuera de horario"}
+        </h3>
         <p class="text-secondary/60 mb-6">
-          Actualmente no estamos recibiendo pedidos. Consulta nuestros horarios:
+          {
+            strictSchedule
+              ? "Actualmente no estamos recibiendo pedidos. Consulta nuestros horarios:"
+              : "Actualmente estamos fuera de nuestro horario de atención. Igual puedes realizar tu pedido y lo atenderemos apenas abramos. Consulta nuestros horarios:"
+          }
         </p>
 
         {
@@ -72,7 +84,17 @@ const hasHours = WEEK_DAYS.some((day) => businessHours[day.key]?.isOpen);
           )
         }
 
-
+        {
+          !strictSchedule && (
+            <button
+              data-closed-continue
+              type="button"
+              class="mt-6 w-full max-w-sm rounded-2xl bg-primary px-6 py-3.5 font-display text-sm font-bold text-secondary shadow-sm transition-all hover:opacity-95 active:scale-95"
+            >
+              Entendido, continuar con mi pedido
+            </button>
+          )
+        }
       </div>
     </div>
   </div>
@@ -91,6 +113,10 @@ const hasHours = WEEK_DAYS.some((day) => businessHours[day.key]?.isOpen);
 
     root.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-closed-continue]')) {
+        cartService.continueOutsideHours();
+        return;
+      }
       if (target?.closest('[data-closed-dismiss], [data-closed-backdrop]')) {
         cartService.closeBusinessClosedModal();
       }

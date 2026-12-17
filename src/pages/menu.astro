@@ -76,6 +76,7 @@ const {
 /** Ordering rules every card and dialog renders from. */
 const canOrder = settings?.delivery?.enabled ?? true;
 const maxOrderQuantity = settings?.max_order_quantity ?? 99;
+const strictSchedule = settings?.strict_schedule ?? true;
 const whatsappPhone = settings?.whatsapp?.number ?? "";
 const whatsappTemplate = settings?.whatsapp?.message_template ?? null;
 
@@ -255,7 +256,7 @@ const hoursJson =
       ))
     }
 
-    <RestaurantClosedModal businessHours={businessHours} />
+    <RestaurantClosedModal businessHours={businessHours} strictSchedule={strictSchedule} />
     <FlyerModal flyers={flyers} />
     <ReviewModal
       googleMapsUrl={googleMapsUrl}
@@ -266,16 +267,18 @@ const hoursJson =
 
   {
     hoursJson !== null && (
-      <div id="business-hours-data" data-business-hours={hoursJson} hidden />
+      <div
+        id="business-hours-data"
+        data-business-hours={hoursJson}
+        data-strict-schedule={String(strictSchedule)}
+        hidden
+      />
     )
   }
 
   <script>
-
-    import { isOpenAt } from "../storefront/services/business-hours.service.js";
 import { cartService } from "../storefront/services/cart.service.js";
 import {
-readBusinessHours,
 readJson,
 readProduct,
 } from "../storefront/utils/dom";
@@ -317,43 +320,44 @@ readProduct,
       // 1. Add button click
       const addButton = target.closest("[data-add-button]");
       if (addButton) {
-        if (!isOpenAt(readBusinessHours())) {
-          cartService.showBusinessClosedModal();
-          return;
-        }
         const templateCard = target.closest("[data-template-card]");
-        if (templateCard) {
-          const product = readProduct(templateCard);
-          if (!product) return;
-          if (templateCard.getAttribute("data-has-range") === "true") {
-            openDialog(product.id);
+        const comboCard = target.closest("[data-combo-card]");
+        const promotionCard = target.closest("[data-promotion-card]");
+
+        const proceed = () => {
+          if (templateCard) {
+            const product = readProduct(templateCard);
+            if (!product) return;
+            if (templateCard.getAttribute("data-has-range") === "true") {
+              openDialog(product.id);
+              return;
+            }
+            cartService.addItem(product, 1);
             return;
           }
-          cartService.addItem(product, 1);
-          return;
-        }
 
-        const comboCard = target.closest("[data-combo-card]");
-        if (comboCard) {
-          const combo = readJson<{
-            id: string;
-            name: string;
-            price: number;
-          } | null>(comboCard, "data-combo", null);
-          if (combo) cartService.addItem(combo, 1);
-          return;
-        }
+          if (comboCard) {
+            const combo = readJson<{
+              id: string;
+              name: string;
+              price: number;
+            } | null>(comboCard, "data-combo", null);
+            if (combo) cartService.addItem(combo, 1);
+            return;
+          }
 
-        const promotionCard = target.closest("[data-promotion-card]");
-        if (promotionCard) {
-          const promotion = readJson<{
-            id: string;
-            name: string;
-            price: number;
-          } | null>(promotionCard, "data-promotion", null);
-          if (promotion) cartService.addItem(promotion, 1);
-          return;
-        }
+          if (promotionCard) {
+            const promotion = readJson<{
+              id: string;
+              name: string;
+              price: number;
+            } | null>(promotionCard, "data-promotion", null);
+            if (promotion) cartService.addItem(promotion, 1);
+          }
+        };
+
+        if (!cartService.guardBusinessHours(proceed)) return;
+        proceed();
         return;
       }
 

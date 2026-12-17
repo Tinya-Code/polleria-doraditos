@@ -39,6 +39,8 @@ export class CartService {
 
   #deliveryFee = new ReactiveValue(null);
   #maxQuantity = null;
+  #closedWarningAck = false;
+  #pendingAfterClosedWarning = null;
 
   /**
    * Configure runtime settings (delivery fee, max item count).
@@ -126,18 +128,53 @@ export class CartService {
    * @param {{ qty: number, price: number, bonus?: string, label?: string } | null} [selectedEntry]
    * @returns {this}
    */
+  /**
+   * Checks opening hours before cart/checkout actions.
+   * Strict mode blocks outside hours; non-strict mode warns once via the modal
+   * and resumes `onProceed` when the customer confirms.
+   *
+   * @param {(() => void) | null} [onProceed]
+   * @returns {boolean} `true` if the action may proceed immediately
+   */
+  guardBusinessHours(onProceed = null) {
+    if (typeof document === 'undefined') return true;
+    const hoursEl = document.getElementById('business-hours-data');
+    if (!hoursEl) return true;
+    try {
+      const raw = JSON.parse(hoursEl.getAttribute('data-business-hours') || 'null');
+      if (isOpenAt(raw)) return true;
+    } catch {
+      return true;
+    }
+    const strict = hoursEl.getAttribute('data-strict-schedule') !== 'false';
+    if (strict) {
+      this.#pendingAfterClosedWarning = null;
+      this.showBusinessClosedModal();
+      return false;
+    }
+    if (this.#closedWarningAck) return true;
+    this.#pendingAfterClosedWarning = typeof onProceed === 'function' ? onProceed : null;
+    this.showBusinessClosedModal();
+    return false;
+  }
+
+  /**
+   * Acknowledges outside-hours ordering when strict schedule is off, closes
+   * the warning modal, and runs any deferred action.
+   *
+   * @returns {this}
+   */
+  continueOutsideHours() {
+    this.#closedWarningAck = true;
+    const next = this.#pendingAfterClosedWarning;
+    this.closeBusinessClosedModal();
+    next?.();
+    return this;
+  }
+
   addItem(product, quantity = 1, selectedEntry = null) {
-    if (typeof document !== 'undefined') {
-      const hoursEl = document.getElementById('business-hours-data');
-      if (hoursEl) {
-        try {
-          const raw = JSON.parse(hoursEl.getAttribute('data-business-hours') || 'null');
-          if (!isOpenAt(raw)) {
-            this.showBusinessClosedModal();
-            return this;
-          }
-        } catch {}
-      }
+    if (!this.guardBusinessHours(() => this.addItem(product, quantity, selectedEntry))) {
+      return this;
     }
 
     const currentItems = this.items.get();
@@ -257,6 +294,7 @@ export class CartService {
    * @returns {this}
    */
   closeBusinessClosedModal() {
+    this.#pendingAfterClosedWarning = null;
     this.isBusinessClosed.set(false);
     return this;
   }

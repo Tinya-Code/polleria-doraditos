@@ -204,9 +204,7 @@ const zones = settings?.delivery?.zones ?? [];
 
 <script>
   import { cartService, ZONE_STORAGE_KEY } from '../../services/cart.service.js';
-  import { isOpenAt } from '../../services/business-hours.service.js';
   import { precio } from '../../utils/format.js';
-  import { readBusinessHours } from '../../utils/dom';
   import { local } from '../../utils/local-storage.js';
   import type { CartLine } from '../../types/cart';
 
@@ -338,12 +336,12 @@ const zones = settings?.delivery?.zones ?? [];
       if (target.closest('[data-cart-clear]')) return void cartService.clear();
 
       if (target.closest('[data-cart-checkout]')) {
-        if (!isOpenAt(readBusinessHours())) {
-          cartService.showBusinessClosedModal();
-          return;
-        }
-        showCheckout = true;
-        render();
+        const openCheckout = () => {
+          showCheckout = true;
+          render();
+        };
+        if (!cartService.guardBusinessHours(openCheckout)) return;
+        openCheckout();
         return;
       }
 

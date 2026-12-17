@@ -53,3 +53,9 @@ export function readBusinessHours(): BusinessHours | null {
     null,
   );
 }
+
+/** Whether outside-hours ordering is strictly blocked (`true`) or warns first (`false`). */
+export function readStrictSchedule(): boolean {
+  const raw = document.getElementById('business-hours-data')?.getAttribute('data-strict-schedule');
+  return raw !== 'false';
+}

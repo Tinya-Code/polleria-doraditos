@@ -239,6 +239,7 @@ function toV2Settings(payload) {
         instagram: nonEmpty(payload.instagram),
       },
       google_maps: null,
+      strict_schedule: payload.strict_schedule !== false,
       business_hours,
       tags: Array.isArray(payload.tags) ? payload.tags : [],
       seo: { ...SEO_DEFAULTS },

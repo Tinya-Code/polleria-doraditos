@@ -55,9 +55,7 @@ import { precio } from '../../utils/format.js';
 
 <script>
   import { cartService } from '../../services/cart.service.js';
-  import { isOpenAt } from '../../services/business-hours.service.js';
   import { precio } from '../../utils/format.js';
-  import { readBusinessHours } from '../../utils/dom';
 
   // The cart totals include the delivery fee from the settings payload and the
   // click checks the opening hours: the page ships both (the fee is seeded by
@@ -81,10 +79,7 @@ import { precio } from '../../utils/format.js';
     cartService.subscribe(render, { immediate: true });
 
     root.querySelector('[data-cart-trigger-button]')?.addEventListener('click', () => {
-      if (!isOpenAt(readBusinessHours())) {
-        cartService.showBusinessClosedModal();
-        return;
-      }
+      if (!cartService.guardBusinessHours(() => cartService.open())) return;
       cartService.open();
     });
   }

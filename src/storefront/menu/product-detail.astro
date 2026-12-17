@@ -283,9 +283,8 @@ const rootAttributes = {
 </div>
 
 <script>
-  import { isOpenAt } from "../services/business-hours.service.js";
 import { cartService } from "../services/cart.service.js";
-import { readBusinessHours, readJson } from "../utils/dom";
+import { readJson } from "../utils/dom";
 import { entryLabel } from "../utils/entry-label";
 import { precio } from "../utils/format.js";
 import { OrderMessage, WhatsApp } from "../utils/whatsapp.js";
@@ -372,11 +371,6 @@ import { OrderMessage, WhatsApp } from "../utils/whatsapp.js";
     // 4. Add to cart: mutate cart directly and close modal
     const addBtn = target.closest<HTMLButtonElement>("[data-add-to-cart]");
     if (addBtn && !addBtn.disabled) {
-      if (!isOpenAt(readBusinessHours())) {
-        cartService.showBusinessClosedModal();
-        return;
-      }
-
       const root = addBtn.closest("[data-product-detail]");
       if (!root) return;
 
@@ -397,24 +391,24 @@ import { OrderMessage, WhatsApp } from "../utils/whatsapp.js";
       const selectedEntry =
         readJson(selectedButton ?? null, "data-entry") ?? undefined;
 
-      cartService.addItem(product, quantity, selectedEntry);
+      const proceed = () => {
+        cartService.addItem(product, quantity, selectedEntry);
 
-      const host = root.closest<HTMLElement>("[data-product-detail-host]");
-      if (host) {
-        host.hidden = true;
-        document.documentElement.style.overflow = "";
-      }
+        const host = root.closest<HTMLElement>("[data-product-detail-host]");
+        if (host) {
+          host.hidden = true;
+          document.documentElement.style.overflow = "";
+        }
+      };
+
+      if (!cartService.guardBusinessHours(proceed)) return;
+      proceed();
       return;
     }
 
     // 5. WhatsApp single-product order
     const waBtn = target.closest<HTMLButtonElement>("[data-whatsapp-order]");
     if (waBtn && !waBtn.disabled) {
-      if (!isOpenAt(readBusinessHours())) {
-        cartService.showBusinessClosedModal();
-        return;
-      }
-
       const root = waBtn.closest("[data-product-detail]");
       if (!root) return;
 
@@ -436,21 +430,26 @@ import { OrderMessage, WhatsApp } from "../utils/whatsapp.js";
       const selectedEntry =
         readJson(selectedButton ?? null, "data-entry") ?? null;
 
-      const waMessage = OrderMessage.forProduct({
-        name: product.name,
-        quantity,
-        entry: selectedEntry,
-        unitsLabel: product?.price_range?.units_label,
-      });
+      const proceed = () => {
+        const waMessage = OrderMessage.forProduct({
+          name: product.name,
+          quantity,
+          entry: selectedEntry,
+          unitsLabel: product?.price_range?.units_label,
+        });
 
-      // Multi-contact picker (whatsapp-contacts.astro) takes precedence when
-      // mounted; otherwise keep the legacy single-number behavior.
-      const picker = (window as any).__waContacts;
-      if (picker?.open) {
-        void picker.open(waMessage);
-      } else {
-        WhatsApp.open(phone, waMessage);
-      }
+        // Multi-contact picker (whatsapp-contacts.astro) takes precedence when
+        // mounted; otherwise keep the legacy single-number behavior.
+        const picker = (window as any).__waContacts;
+        if (picker?.open) {
+          void picker.open(waMessage);
+        } else {
+          WhatsApp.open(phone, waMessage);
+        }
+      };
+
+      if (!cartService.guardBusinessHours(proceed)) return;
+      proceed();
     }
   });
 </script>

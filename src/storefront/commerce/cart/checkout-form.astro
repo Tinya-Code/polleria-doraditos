@@ -201,9 +201,7 @@ const fieldClass =
 
 <script>
   import { cartService, ZONE_STORAGE_KEY } from '../../services/cart.service.js';
-  import { isOpenAt } from '../../services/business-hours.service.js';
   import { OrderMessage } from '../../utils/whatsapp.js';
-  import { readBusinessHours } from '../../utils/dom';
   import { local } from '../../utils/local-storage.js';
 
   const STORAGE_KEYS = {
@@ -364,43 +362,43 @@ const fieldClass =
 
       if (cartService.isEmpty) return;
 
-      if (!isOpenAt(readBusinessHours())) {
-        cartService.showBusinessClosedModal();
-        return;
-      }
-
       const phoneNumber = form.dataset.whatsapp;
       if (!phoneNumber) return;
 
-      local.set(STORAGE_KEYS.NAME, name);
-      if (deliveryEnabled) local.set(STORAGE_KEYS.ADDRESS, address);
+      const dispatchOrder = () => {
+        local.set(STORAGE_KEYS.NAME, name);
+        if (deliveryEnabled) local.set(STORAGE_KEYS.ADDRESS, address);
 
-      const note = (noteInput?.value ?? '').trim();
-      if (note) local.set(STORAGE_KEYS.NOTE, note);
-      else local.remove(STORAGE_KEYS.NOTE);
+        const note = (noteInput?.value ?? '').trim();
+        if (note) local.set(STORAGE_KEYS.NOTE, note);
+        else local.remove(STORAGE_KEYS.NOTE);
 
-      const { subtotal, deliveryFee, total, items } = cartService.snapshot;
+        const { subtotal, deliveryFee, total, items } = cartService.snapshot;
 
-      const zoneName = zones.find((zone) => zone.id === zoneSelect?.value)?.name ?? '';
+        const zoneName = zones.find((zone) => zone.id === zoneSelect?.value)?.name ?? '';
 
-      const orderMessage = new OrderMessage({
-        template: form.dataset.whatsappTemplate || 'Hola, me gustaría ordenar:',
-        deliveryEnabled,
-      })
-        .withItems(items)
-        .withTotals({ subtotal, deliveryFee, total })
-        .withCustomer({ name, address, paymentMethod: payment, zone: zoneName })
-        .withNote(note)
-        .withLocation(locationUrl);
+        const orderMessage = new OrderMessage({
+          template: form.dataset.whatsappTemplate || 'Hola, me gustaría ordenar:',
+          deliveryEnabled,
+        })
+          .withItems(items)
+          .withTotals({ subtotal, deliveryFee, total })
+          .withCustomer({ name, address, paymentMethod: payment, zone: zoneName })
+          .withNote(note)
+          .withLocation(locationUrl);
 
-      // Multi-contact picker (whatsapp-contacts.astro) takes precedence when
-      // mounted; otherwise keep the legacy single-number behavior.
-      const picker = (window as any).__waContacts;
-      if (picker?.open) {
-        void picker.open(orderMessage.build());
-      } else {
-        orderMessage.open(phoneNumber);
-      }
+        // Multi-contact picker (whatsapp-contacts.astro) takes precedence when
+        // mounted; otherwise keep the legacy single-number behavior.
+        const picker = (window as any).__waContacts;
+        if (picker?.open) {
+          void picker.open(orderMessage.build());
+        } else {
+          orderMessage.open(phoneNumber);
+        }
+      };
+
+      if (!cartService.guardBusinessHours(dispatchOrder)) return;
+      dispatchOrder();
     });
   }
 </script>

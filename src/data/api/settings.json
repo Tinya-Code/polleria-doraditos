@@ -30,6 +30,7 @@
       "facebook": "https://www.facebook.com/polleria.doradito.1"
     },
     "google_maps": "https://maps.app.goo.gl/rW7VRajH7FqXUDTk9",
+    "strict_schedule": false,
     "business_hours": {
       "mon": { "isOpen": true, "open": "17:30", "close": "23:30" },
       "tue": { "isOpen": true, "open": "17:30", "close": "23:30" },

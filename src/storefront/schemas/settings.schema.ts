@@ -129,6 +129,7 @@ export const restaurantSettingsSchema = z
     social_media: socialMediaSchema,
     /** Absent in v1 payloads; consumers fall back to `social_media.google_maps`. */
     google_maps: z.string().nullable().optional(),
+    strict_schedule: z.boolean().default(true),
     business_hours: businessHoursSchema,
     tags: z.array(z.string()),
     seo: siteSeoSchema,
