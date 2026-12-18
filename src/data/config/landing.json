@@ -89,6 +89,16 @@
           "video_id": "7704858044626144530",
           "title": "Venta de agua Mineral",
           "caption": "Promocion 10 lt. x 11 soles - entrega en local"
+        },
+        {
+          "id": "video-pollo-presp",
+          "type": "video",
+          "enabled": true,
+          "layout": "half",
+          "provider": "tiktok",
+          "video_id": "7709643439410859282",
+          "title": "ubicacion",
+          "caption": "Curva de motocros, frente al colegio Mi Peru"
         }
       ]
     },
