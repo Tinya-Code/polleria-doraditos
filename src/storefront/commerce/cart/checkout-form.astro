@@ -370,16 +370,23 @@ const fieldClass =
       if (errorName) errorName.hidden = nameOk;
       if (errorAddress) errorAddress.hidden = addressOk;
       if (errorPayment) errorPayment.hidden = paymentOk;
-      if (!nameOk || !addressOk || !paymentOk) return;
+      if (!nameOk || !addressOk || !paymentOk) {
+        console.log('[checkout] BLOCKED — form invalid', { nameOk, addressOk, paymentOk });
+        return;
+      }
 
       if (cartService.isEmpty) {
         // Used to return silently: the button did nothing and never said why.
         if (errorCart) errorCart.hidden = false;
+        console.log('[checkout] BLOCKED — cart is empty');
         return;
       }
 
       const phoneNumber = form.dataset.whatsapp;
-      if (!phoneNumber) return;
+      if (!phoneNumber) {
+        console.log('[checkout] BLOCKED — no WhatsApp number in data-whatsapp');
+        return;
+      }
 
       const dispatchOrder = () => {
         local.set(STORAGE_KEYS.NAME, name);
@@ -403,17 +410,31 @@ const fieldClass =
           .withNote(note)
           .withLocation(locationUrl);
 
+        console.log('[checkout] DISPATCH — order ready', {
+          items: items.length,
+          total,
+          phone: phoneNumber,
+        });
+
         // Multi-contact picker (whatsapp-contacts.astro) takes precedence when
         // mounted; otherwise keep the legacy single-number behavior.
         const picker = (window as any).__waContacts;
         if (picker?.open) {
+          console.log('[checkout] opening via contact picker (window.__waContacts.open)');
           void picker.open(orderMessage.build());
         } else {
+          console.log('[checkout] opening via legacy WhatsApp.open (no picker mounted)');
           orderMessage.open(phoneNumber);
         }
       };
 
-      if (!cartService.guardBusinessHours(dispatchOrder)) return;
+      const guardAllows = cartService.guardBusinessHours(dispatchOrder);
+      console.log(
+        guardAllows
+          ? '[checkout] business-hours guard: open, dispatching now'
+          : '[checkout] business-hours guard: closed — order queued, waits for modal confirmation',
+      );
+      if (!guardAllows) return;
       dispatchOrder();
     });
   }

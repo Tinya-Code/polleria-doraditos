@@ -50,6 +50,34 @@ export class WhatsApp {
   }
 
   /**
+   * Open `url` in a new tab, detecting a refused popup instead of hiding it.
+   *
+   * The `noopener` feature makes `window.open` return `null` even on success,
+   * which makes popup blocking impossible to see — and a blocked tab then
+   * looks like a dead button to the customer. So: open WITHOUT `noopener`,
+   * sever the opener right after (same isolation, but the result stays
+   * observable), and when the browser or an ad-blocker refuses the tab,
+   * fall back to navigating THIS tab — the customer still lands on WhatsApp
+   * with the order message ready.
+   *
+   * @param {string} url
+   * @returns {boolean} `true` when a new tab was opened
+   */
+  static openTab(url) {
+    if (!url || typeof window === 'undefined') return false;
+
+    const opened = window.open(url, '_blank');
+    if (opened) {
+      opened.opener = null;
+      return true;
+    }
+
+    console.warn('[wa] popup blocked — falling back to same-tab navigation:', url.slice(0, 120));
+    window.location.assign(url);
+    return false;
+  }
+
+  /**
    * Open a conversation in a new tab. No-op during server rendering.
    * @param {string} phone
    * @param {string} message
@@ -60,7 +88,7 @@ export class WhatsApp {
     const url = WhatsApp.link(phone, message, { countryCode });
 
     if (url && typeof window !== 'undefined') {
-      window.open(url, target, 'noopener,noreferrer');
+      WhatsApp.openTab(url);
     }
 
     return url;

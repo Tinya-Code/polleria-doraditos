@@ -84,6 +84,8 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
 )}
 
 <script>
+  import { WhatsApp } from '../utils/whatsapp.js';
+
   (() => {
     const root = document.getElementById('wa-contacts');
     if (!root) return;
@@ -196,7 +198,9 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
     function openMessage(message: string): Promise<string | null> {
       if (contacts.length === 1) {
         const url = buildLink(contacts[0].number, message);
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        console.log('[wa] openMessage: single contact → openTab', url);
+        if (url) WhatsApp.openTab(url);
+        else console.warn('[wa] openMessage: empty URL for contact', contacts[0].number);
         return Promise.resolve(url || null);
       }
 
@@ -204,14 +208,19 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
       // us navigate the tab once the contact is picked. wa.me is the only
       // destination, so the opener is never exposed to an untrusted page.
       const popup = window.open('', '_blank');
+      console.log('[wa] openMessage: multi-contact → tab reserved during click', { reserved: !!popup });
       return pickNumber().then((number) => {
         const url = number ? buildLink(number, message) : '';
+        console.log('[wa] contact picked', { number, url: url.slice(0, 100) });
         if (!url) {
+          console.log('[wa] picker dismissed → closing reserved tab');
           popup?.close();
           return null;
         }
+        // Reserved tab exists → just point it. Blocked reservation → openTab
+        // retries (and falls back to same-tab navigation if that is refused).
         if (popup) popup.location = url;
-        else window.open(url, '_blank', 'noopener,noreferrer');
+        else WhatsApp.openTab(url);
         return url;
       });
     }
