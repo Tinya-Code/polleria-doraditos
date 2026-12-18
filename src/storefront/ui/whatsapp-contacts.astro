@@ -179,19 +179,48 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
       if (e.key === 'Escape' && !root.hasAttribute('hidden')) hide();
     });
 
+    /**
+     * Open `message` on the right contact; returns the URL (or null).
+     *
+     * `window.open` MUST run synchronously inside the click: browsers block
+     * popups opened after an `await`, because the click's user activation is
+     * already spent. That is exactly what silently killed the checkout's
+     * "PEDIR POR WHATSAPP" — the handler ran, the URL was built, and the
+     * popup blocker dropped the tab with no feedback at all.
+     *
+     * One contact → nothing to pick, so the tab opens right away. Several →
+     * the tab is reserved during the click (an empty one is still allowed)
+     * and pointed at the chosen contact afterwards; dismissing the picker
+     * closes it.
+     */
+    function openMessage(message: string): Promise<string | null> {
+      if (contacts.length === 1) {
+        const url = buildLink(contacts[0].number, message);
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        return Promise.resolve(url || null);
+      }
+
+      // Reserved WITHOUT `noopener` on purpose: this WindowProxy is what lets
+      // us navigate the tab once the contact is picked. wa.me is the only
+      // destination, so the opener is never exposed to an untrusted page.
+      const popup = window.open('', '_blank');
+      return pickNumber().then((number) => {
+        const url = number ? buildLink(number, message) : '';
+        if (!url) {
+          popup?.close();
+          return null;
+        }
+        if (popup) popup.location = url;
+        else window.open(url, '_blank', 'noopener,noreferrer');
+        return url;
+      });
+    }
+
     // Public API for programmatic consumers (product detail, checkout).
     (window as any).__waContacts = {
       pickNumber,
       /** Pick a number, then open `message` there. Returns the opened URL or null. */
-      async open(message: string): Promise<string | null> {
-        const number = await pickNumber();
-        if (!number) return null;
-        let digits = String(number).replace(/\D+/g, '');
-        if (digits && !digits.startsWith('51')) digits = `51${digits}`;
-        const url = digits ? `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}` : '';
-        if (url && typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
-        return url || null;
-      },
+      open: openMessage,
     };
 
     if (contacts.length < 2) return;
@@ -212,12 +241,9 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
         /* keep empty message */
       }
       e.preventDefault();
-      pickNumber().then((number) => {
-        // Dismissed (cancel/backdrop/Escape) → do nothing.
-        if (!number) return;
-        const url = buildLink(number, message);
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
-      });
+      // Same popup rule as `openMessage`: open inside the click itself, never
+      // after an `await`, or the browser silently drops the tab.
+      void openMessage(message);
     });
   })();
 </script>

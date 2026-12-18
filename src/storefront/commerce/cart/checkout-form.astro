@@ -197,6 +197,13 @@ const fieldClass =
     <MessageCircle class="w-5 h-5" />
     <span>PEDIR POR WHATSAPP</span>
   </button>
+
+  <!-- The empty cart used to return silently, leaving the button dead with
+       no clue why; this is the only feedback the customer gets. -->
+  <div data-error-cart hidden class="text-xs text-red-500 mt-2 flex items-center gap-1">
+    <span class="w-1 h-1 bg-red-500 rounded-full"></span>
+    Tu carrito está vacío — agrega un producto antes de pedir
+  </div>
 </form>
 
 <script>
@@ -237,6 +244,7 @@ const fieldClass =
     const addressInput = form.querySelector<HTMLInputElement>('[data-checkout-address]');
     const noteInput = form.querySelector<HTMLTextAreaElement>('[data-checkout-note]');
     const errorName = form.querySelector<HTMLElement>('[data-error-name]');
+    const errorCart = form.querySelector<HTMLElement>('[data-error-cart]');
     const errorAddress = form.querySelector<HTMLElement>('[data-error-address]');
     const errorPayment = form.querySelector<HTMLElement>('[data-error-payment]');
     const submit = form.querySelector<HTMLButtonElement>('[data-checkout-submit]');
@@ -329,6 +337,10 @@ const fieldClass =
 
       if (submit) submit.disabled = !(nameOk && addressOk && paymentOk);
 
+      // The cart can be emptied while this form is on screen; drop the stale
+      // "empty cart" notice as soon as there is something to order again.
+      if (errorCart && !cartService.isEmpty) errorCart.hidden = true;
+
       return { name, address, payment, nameOk, addressOk, paymentOk };
     };
 
@@ -360,7 +372,11 @@ const fieldClass =
       if (errorPayment) errorPayment.hidden = paymentOk;
       if (!nameOk || !addressOk || !paymentOk) return;
 
-      if (cartService.isEmpty) return;
+      if (cartService.isEmpty) {
+        // Used to return silently: the button did nothing and never said why.
+        if (errorCart) errorCart.hidden = false;
+        return;
+      }
 
       const phoneNumber = form.dataset.whatsapp;
       if (!phoneNumber) return;

@@ -7,6 +7,9 @@ const CHROME_PATH =
   process.env.CHROME_PATH ||
   '/Users/alejandro/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell';
 const BASE_URL = process.env.PREVIEW_URL || 'http://localhost:4322';
+// DevTools port: 9222 is often taken by a local Chrome with debugging on, so
+// the smoke run can be pointed at a free port without editing this file.
+const DEBUG_PORT = process.env.CHROME_PORT || '9222';
 const settingsFixture = JSON.parse(readFileSync('src/data/api/settings.json', 'utf8')).data;
 // Data-pinned expectations — APP zone: this JSON is yours to edit, smoke.mjs is not.
 const expectations = JSON.parse(readFileSync('scripts/smoke-data.json', 'utf8'));
@@ -92,7 +95,7 @@ async function runSmoke() {
   assert.equal(closedGroup.close, null);
 
   const chrome = spawn(CHROME_PATH, [
-    '--remote-debugging-port=9222',
+    `--remote-debugging-port=${DEBUG_PORT}`,
     '--headless',
     '--disable-gpu',
     '--no-sandbox',
@@ -104,7 +107,7 @@ async function runSmoke() {
     await new Promise((r) => setTimeout(r, 1200));
 
     // Create target
-    const targetRes = await fetch('http://127.0.0.1:9222/json/new', { method: 'PUT' });
+    const targetRes = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/new`, { method: 'PUT' });
     const target = await targetRes.json();
     const client = new CDPClient(target.webSocketDebuggerUrl);
     await client.connect();
