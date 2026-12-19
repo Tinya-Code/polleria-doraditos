@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { categoryCardSchema } from './menu.schema';
+import { comboCardDesignSchema, promotionCardDesignSchema } from './offers.schema';
 
 /**
  * `src/data/config/theme.json` — page presentation: the backgrounds the layout
@@ -25,13 +27,35 @@ import { z } from 'zod';
  */
 
 const slotSchema = z.enum(['left', 'right', 'extra']);
+const presetSchema = z.enum([
+  'full',
+  'decor-left',
+  'decor-right',
+  'decor-right-wide',
+  'centered',
+  'split-extra',
+]);
+const gapSchema = z.enum(['sm', 'md', 'lg']);
+const anchorSchema = z.enum(['top', 'center', 'bottom']);
+const animationSchema = z.enum(['parallax']).or(z.string());
+
+const decorationPositionSchema = z
+  .object({
+    anchor: anchorSchema.optional(),
+    offset_x: z.number().optional(),
+    offset_y: z.number().optional(),
+    width: z.number().positive().optional(),
+  })
+  .strict();
 
 const railDecorationItemSchema = z
   .object({
     slot: slotSchema,
     type: z.literal('rail'),
     containerClass: z.string().optional(),
-    /** Raw HTML snippets rendered inside the rail. */
+    show_mobile: z.boolean().optional(),
+    show_desktop: z.boolean().optional(),
+    /** Image URLs cycled vertically inside the decorative rail. */
     items: z.array(z.string()),
     attrs: z.record(z.string(), z.string()).optional(),
   })
@@ -42,7 +66,13 @@ const groupDecorationImageSchema = z
     src: z.string(),
     alt: z.string().optional(),
     class: z.string().optional(),
-    animation: z.string().optional(),
+    animation: animationSchema.optional(),
+    offset_x: z.number().optional(),
+    offset_y: z.number().optional(),
+    width: z.number().positive().optional(),
+    anchor: anchorSchema.optional(),
+    mobile: decorationPositionSchema.optional(),
+    desktop: decorationPositionSchema.optional(),
   })
   .strict();
 
@@ -51,6 +81,8 @@ const groupDecorationItemSchema = z
     slot: slotSchema,
     type: z.literal('group'),
     containerClass: z.string().optional(),
+    show_mobile: z.boolean().optional(),
+    show_desktop: z.boolean().optional(),
     images: z.array(groupDecorationImageSchema),
   })
   .strict();
@@ -62,9 +94,17 @@ const imageDecorationItemSchema = z
     src: z.string(),
     alt: z.string().optional(),
     class: z.string().optional(),
-    animation: z.string().optional(),
+    animation: animationSchema.optional(),
     attrs: z.record(z.string(), z.string()).optional(),
     containerClass: z.string().optional(),
+    show_mobile: z.boolean().optional(),
+    show_desktop: z.boolean().optional(),
+    offset_x: z.number().optional(),
+    offset_y: z.number().optional(),
+    width: z.number().positive().optional(),
+    anchor: anchorSchema.optional(),
+    mobile: decorationPositionSchema.optional(),
+    desktop: decorationPositionSchema.optional(),
   })
   .strict();
 
@@ -73,6 +113,30 @@ export const decorationItemSchema = z.discriminatedUnion('type', [
   railDecorationItemSchema,
   groupDecorationItemSchema,
 ]);
+
+export const menuDefaultLayoutSchema = z
+  .object({
+    preset: presetSchema.optional(),
+    cols_mobile: z.union([z.literal(1), z.literal(2)]).optional(),
+    cols_desktop: z
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])
+      .optional(),
+    gap: gapSchema.optional(),
+  })
+  .strict();
+
+export const blockLayoutConfigSchema = menuDefaultLayoutSchema
+  .extend({
+    decorations: z.array(decorationItemSchema).optional(),
+  })
+  .strict();
+
+const menuConfigSchema = z
+  .object({
+    block_order: z.array(z.string()).optional(),
+    default_layout: menuDefaultLayoutSchema.optional(),
+  })
+  .strict();
 
 /** Page-level backgrounds (`null` → CSS default). */
 const themePageSchema = z
@@ -164,6 +228,38 @@ const headerSchema = z
   })
   .strict();
 
+export const offerSectionSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    title: z.string().optional(),
+    description: z.string().optional(),
+    layout: z.enum(['slider', 'grid']).optional(),
+    cols_mobile: z.union([z.literal(1), z.literal(2)]).optional(),
+    cols_desktop: z
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+      .optional(),
+    gap: gapSchema.optional(),
+    show_arrows: z.boolean().optional(),
+  })
+  .strict();
+
+const themeOffersSchema = z
+  .object({
+    promotions: offerSectionSchema.optional(),
+    combos: offerSectionSchema.optional(),
+  })
+  .strict();
+
+const themeCardsSchema = z
+  .object({
+    combo: comboCardDesignSchema.optional(),
+    promotion: promotionCardDesignSchema.optional(),
+    default_product: categoryCardSchema.optional(),
+    blocks: z.record(z.string(), categoryCardSchema).optional(),
+    categories: z.record(z.string(), categoryCardSchema).optional(),
+  })
+  .strict();
+
 /** Whole `theme.json` file shape: `{ data: <theme> }`. */
 export const themeFileSchema = z
   .object({
@@ -173,8 +269,16 @@ export const themeFileSchema = z
         brand: themeBrandSchema,
         share: themeShareSchema,
         header: headerSchema,
-        /** Keyed by menu block (`block-1`, `block-3`, `block-6`, …). */
-        blocks: z.record(z.string(), z.array(decorationItemSchema)).optional(),
+        cards: themeCardsSchema.optional(),
+        offers: themeOffersSchema.optional(),
+        menu: menuConfigSchema.optional(),
+        /** Keyed by menu block (`block-1`, `block-2`, …). Accepts preset objects or legacy decoration arrays. */
+        blocks: z
+          .record(
+            z.string(),
+            z.union([blockLayoutConfigSchema, z.array(decorationItemSchema)]),
+          )
+          .optional(),
       })
       .strict(),
   })

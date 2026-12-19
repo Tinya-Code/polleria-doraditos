@@ -135,9 +135,9 @@ export const ENDPOINTS = {
   },
   enlaces: {
     enabled: true,
-    mode: 'auto',
-    fixture: 'enlaces.json',
-    resource: '/public/enlaces',
+    mode: 'local',
+    fixture: 'config/enlaces.json',
+    resource: null,
     schema: enlacesFileSchema,
     fallback: { meta: { title: '', tagline: '', logo_url: null, theme: 'dark' }, blocks: [] },
   },
@@ -160,6 +160,11 @@ const fixtureModules = import.meta.glob('/src/data/{api,config}/*.json', {
 export function loadFixture(fixture) {
   if (!fixture) return null;
   const key = fixture.includes('/') ? `/src/data/${fixture}` : `/src/data/api/${fixture}`;
+  const drafts =
+    typeof globalThis !== 'undefined' ? globalThis.__menuDevDrafts : null;
+  if (drafts && Object.prototype.hasOwnProperty.call(drafts, key)) {
+    return drafts[key];
+  }
   return fixtureModules[key] ?? null;
 }
 

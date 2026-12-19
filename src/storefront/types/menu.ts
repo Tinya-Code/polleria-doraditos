@@ -161,10 +161,38 @@ export type OrderableProduct = MenuProduct | Combo | Promotion;
 
 export type DecorationSlot = 'left' | 'right' | 'extra';
 export type DecorationType = 'image' | 'rail' | 'group' | 'custom';
+export type DecorationAnchor = 'top' | 'center' | 'bottom';
+export type MenuLayoutPreset =
+  | 'full'
+  | 'decor-left'
+  | 'decor-right'
+  | 'decor-right-wide'
+  | 'centered'
+  | 'split-extra';
+
+export interface MenuDefaultLayout {
+  preset?: MenuLayoutPreset;
+  cols_mobile?: 1 | 2;
+  cols_desktop?: 1 | 2 | 3 | 4 | 5;
+  gap?: 'sm' | 'md' | 'lg';
+}
+
+export interface MenuBlockLayoutConfig extends MenuDefaultLayout {
+  decorations?: DecorationItem[];
+}
+
+export interface DecorationPosition {
+  anchor?: DecorationAnchor;
+  offset_x?: number;
+  offset_y?: number;
+  width?: number;
+}
 
 export interface BaseDecorationItem {
   slot: DecorationSlot;
   containerClass?: string;
+  show_mobile?: boolean;
+  show_desktop?: boolean;
 }
 
 export interface ImageDecorationItem extends BaseDecorationItem {
@@ -174,6 +202,12 @@ export interface ImageDecorationItem extends BaseDecorationItem {
   class?: string;
   animation?: 'parallax' | string;
   attrs?: Record<string, string>;
+  offset_x?: number;
+  offset_y?: number;
+  width?: number;
+  anchor?: DecorationAnchor;
+  mobile?: DecorationPosition;
+  desktop?: DecorationPosition;
 }
 
 export interface RailDecorationItem extends BaseDecorationItem {
@@ -187,6 +221,12 @@ export interface GroupDecorationImage {
   alt?: string;
   class?: string;
   animation?: 'parallax' | string;
+  offset_x?: number;
+  offset_y?: number;
+  width?: number;
+  anchor?: DecorationAnchor;
+  mobile?: DecorationPosition;
+  desktop?: DecorationPosition;
 }
 
 export interface GroupDecorationItem extends BaseDecorationItem {
@@ -214,8 +254,32 @@ export type HeaderAction =
   | { type: 'share' }
   | { type: 'whatsapp'; label: string; title?: string };
 
+export interface ThemeCards {
+  combo?: ComboCardDesign;
+  promotion?: PromotionCardDesign;
+  default_product?: CategoryCardMap;
+  blocks?: Record<string, CategoryCardMap>;
+  categories?: Record<string, CategoryCardMap>;
+}
+
+export interface OfferSectionConfig {
+  enabled?: boolean;
+  title?: string;
+  description?: string;
+  layout?: 'slider' | 'grid';
+  cols_mobile?: 1 | 2;
+  cols_desktop?: 1 | 2 | 3 | 4;
+  gap?: 'sm' | 'md' | 'lg';
+  show_arrows?: boolean;
+}
+
+export interface ThemeOffers {
+  promotions?: OfferSectionConfig;
+  combos?: OfferSectionConfig;
+}
+
 /**
- * Ready-to-render page presentation — loaded from `src/data/api/theme.json`
+ * Ready-to-render page presentation — loaded from `src/data/config/theme.json`
  * (local mode). One source of truth for how a page looks: backgrounds plus
  * the decorative art keyed by menu block. Replace the JSON to customise.
  */
@@ -243,7 +307,13 @@ export interface Theme {
     };
     actions: HeaderAction[];
   };
-  blocks?: Record<string, DecorationItem[]>;
+  menu?: {
+    block_order?: string[];
+    default_layout?: MenuDefaultLayout;
+  };
+  cards?: ThemeCards;
+  offers?: ThemeOffers;
+  blocks?: Record<string, MenuBlockLayoutConfig | DecorationItem[]>;
 }
 
 /** One promotional flyer displayed in the delayed flyer modal. */
@@ -298,19 +368,29 @@ export interface HoursGroup {
   close: string | null;
 }
 
+export type WhatsappContactRole = 'orders' | 'support' | 'general';
+
 /** One selectable WhatsApp contact (`settings.whatsapp.contacts[]`). */
 export interface WhatsappContact {
+  id?: string;
   label: string;
+  /** Calling code without `+` (e.g. `"51"`, `"54"`, `"34"`, `"1"`). */
+  country_code?: string;
+  /** Local phone number digits (or legacy full E.164 when `country_code` is absent). */
   number: string;
   description?: string | null;
+  role?: WhatsappContactRole;
+  is_primary?: boolean;
+  enabled?: boolean;
+  message_template?: string | null;
 }
 
 /** `settings.whatsapp` — how the storefront opens WhatsApp. */
 export interface WhatsappConfig {
-  /** Primary number — legacy contract and fallback when `contacts` is empty. */
-  number: string;
+  /** Legacy fallback only — prefer `contacts[]` with `is_primary: true`. */
+  number?: string;
   message_template: string | null;
-  /** 2+ entries → every WhatsApp entry point opens the contact picker. */
+  /** 1 entry → direct link; 2+ entries → every WhatsApp entry point opens the picker. */
   contacts?: WhatsappContact[];
 }
 
@@ -354,14 +434,14 @@ export interface SocialMedia {
 export interface SiteSeo {
   site_name: string;
   title: string;
-  title_template: string;
   description: string;
   keywords: string[];
   og_image: string | null;
-  twitter_card: string;
-  locale: string;
-  canonical_url: string | null;
-  json_ld: Record<string, unknown>;
+  title_template?: string;
+  twitter_card?: string;
+  locale?: string;
+  canonical_url?: string | null;
+  json_ld?: Record<string, unknown>;
 }
 
 /**

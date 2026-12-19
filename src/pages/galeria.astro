@@ -30,7 +30,7 @@ const galleryCategories: GalleryCategory[] = await getGalleryCategories(blocks);
 const resolveEmbedUrl = (item: GalleryItem): string | null => buildGalleryEmbedUrl(item.url);
 ---
 
-<Layout title="Galería" seo={settings?.seo}>
+<Layout title="Galería" seo={settings?.seo} settings={settings}>
   <div class="min-h-screen flex flex-col bg-secondary text-primary-text font-body selection:bg-primary selection:text-white">
     <SiteHeader restaurant={restaurant} settings={settings} theme={theme} />
 

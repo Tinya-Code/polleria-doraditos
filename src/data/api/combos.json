@@ -8,10 +8,15 @@
         "url": "/images/menu/combos/wvc8wg6m9saimiqekvf0.webp",
         "alt": "Super Combo — Doraditos"
       },
-      "includes": ["1 Pollo", "1/2 Pollo", "Papas", "Ensalada", "Cremas"],
-      "price": 85.0,
-      "price_before": null,
-      "card": "combo-card-pizza"
+      "includes": [
+        "1 Pollo",
+        "1/2 Pollo",
+        "Papas",
+        "Ensalada",
+        "Cremas"
+      ],
+      "price": 85,
+      "price_before": null
     },
     {
       "id": "combo-doradito",
@@ -21,10 +26,15 @@
         "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784489241/combos/mc6wirr6uxhjsrgr7qta.png",
         "alt": "Combo Doradito — Doraditos"
       },
-      "includes": ["1 Pollo", "Papa", "Ensalada", "Cremas", "Gaseosa 1.5 Lt o 1/4 Pollo"],
-      "price": 80.0,
-      "price_before": null,
-      "card": "combo-card-pizza"
+      "includes": [
+        "1 Pollo",
+        "Papa",
+        "Ensalada",
+        "Cremas",
+        "Gaseosa 1.5 Lt o 1/4 Pollo"
+      ],
+      "price": 80,
+      "price_before": null
     },
     {
       "id": "combo-familiar",
@@ -34,10 +44,15 @@
         "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784820272/tinyafood/cg6nrkhzjmyobzhkcuxj.png",
         "alt": "Combo Familiar — Doraditos"
       },
-      "includes": ["1 Pollo", "Papa", "Ensalada", "Cremas", "Gaseosa 1.5 Lt."],
-      "price": 70.0,
-      "price_before": null,
-      "card": "combo-card-pizza"
+      "includes": [
+        "1 Pollo",
+        "Papa",
+        "Ensalada",
+        "Cremas",
+        "Gaseosa 1.5 Lt."
+      ],
+      "price": 70,
+      "price_before": null
     },
     {
       "id": "combo-duo",
@@ -47,10 +62,15 @@
         "url": "/images/menu/combos/rmuy1zxasnhxdjwjynxr.webp",
         "alt": "Combo Dúo — Doraditos"
       },
-      "includes": ["1/2 Pollo", "Cremas", "Ensalada", "Papa", "Gaseosa Gordita"],
-      "price": 35.0,
-      "price_before": null,
-      "card": "combo-card-pizza"
+      "includes": [
+        "1/2 Pollo",
+        "Cremas",
+        "Ensalada",
+        "Papa",
+        "Gaseosa Gordita"
+      ],
+      "price": 35,
+      "price_before": null
     },
     {
       "id": "combo-personal",
@@ -60,10 +80,12 @@
         "url": "/images/menu/combos/xkyaehyo99xnzallsuaz.webp",
         "alt": "Combo Personal — Doraditos"
       },
-      "includes": ["1/4 de Pollo", "Gaseosa Personal"],
-      "price": 19.0,
-      "price_before": null,
-      "card": "combo-card-pizza"
+      "includes": [
+        "1/4 de Pollo",
+        "Gaseosa Personal"
+      ],
+      "price": 19,
+      "price_before": null
     }
   ]
 }

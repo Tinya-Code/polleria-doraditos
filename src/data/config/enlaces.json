@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "title": "Pollería Doraditos — Pedir Online",
+    "tagline": "El mejor pollo a la brasa de Lima con delivery a domicilio.",
+    "logo_url": null,
+    "theme": "light"
+  },
+  "blocks": [
+    {
+      "id": "cta-whatsapp",
+      "type": "link",
+      "enabled": true,
+      "style": "primary",
+      "label": "Pedir por WhatsApp",
+      "sublabel": "Atención y pedidos inmediatos",
+      "icon": "whatsapp",
+      "href": "whatsapp",
+      "target": "_blank"
+    },
+    {
+      "id": "cta-menu",
+      "type": "link",
+      "enabled": true,
+      "style": "default",
+      "label": "Ver Menú Completo",
+      "sublabel": "Pollos, combos y promociones",
+      "icon": "utensils",
+      "href": "/menu",
+      "target": "_self"
+    },
+    {
+      "id": "banner-promo",
+      "type": "banner",
+      "enabled": true,
+      "image_url": "https://picsum.photos/seed/doraditos-banner-martes/800/400",
+      "title": "Martes 2x1 en Pollos!",
+      "description": "2x1 en pollos a la brasa todos los martes.",
+      "accent": "#ef4444",
+      "cta_label": "Pedir ahora",
+      "cta_href": "whatsapp",
+      "cta_message": "Hola, quiero el Martes 2x1"
+    },
+    {
+      "id": "carousel-recommended",
+      "type": "product-carousel",
+      "enabled": true,
+      "title": "Recomendados",
+      "subtitle": "Deslizá para ver más",
+      "filter": "recommended",
+      "max_items": 8,
+      "cta_label": "Ver menú completo",
+      "cta_href": "/menu"
+    },
+    {
+      "id": "video-delivery",
+      "type": "video",
+      "enabled": true,
+      "title": "Mira cómo preparamos",
+      "provider": "tiktok",
+      "video_id": "7704858044626144530",
+      "autoplay": true,
+      "muted": true,
+      "caption": "Proceso artesanal de nuestro pollo a la brasa."
+    },
+    {
+      "id": "social-instagram",
+      "type": "link",
+      "enabled": true,
+      "style": "social",
+      "label": "Instagram",
+      "sublabel": "Fotos, novedades y promos",
+      "icon": "instagram",
+      "color": "instagram",
+      "href": "instagram",
+      "target": "_blank"
+    },
+    {
+      "id": "social-facebook",
+      "type": "link",
+      "enabled": true,
+      "style": "social",
+      "label": "Facebook",
+      "sublabel": "Comunidad y promociones",
+      "icon": "facebook",
+      "color": "facebook",
+      "href": "facebook",
+      "target": "_blank"
+    },
+    {
+      "id": "social-tiktok",
+      "type": "link",
+      "enabled": true,
+      "style": "social",
+      "label": "TikTok",
+      "sublabel": "Videos y detrás de escena",
+      "icon": "tiktok",
+      "color": "tiktok",
+      "href": "tiktok",
+      "target": "_blank"
+    },
+    {
+      "id": "divider-gallery",
+      "type": "divider",
+      "enabled": true,
+      "label": "Nuestra Galería"
+    },
+    {
+      "id": "gallery-preview",
+      "type": "gallery-grid",
+      "enabled": true,
+      "title": "Galería",
+      "max_items": 6,
+      "cta_label": "Ver toda la galería",
+      "cta_href": "/galeria"
+    },
+    {
+      "id": "maps-link",
+      "type": "link",
+      "enabled": true,
+      "style": "default",
+      "label": "Cómo llegar (Google Maps)",
+      "sublabel": "Ver ubicación",
+      "icon": "map-pin",
+      "color": "amber",
+      "href": "google_maps",
+      "target": "_blank"
+    },
+    {
+      "id": "phone-link",
+      "type": "link",
+      "enabled": true,
+      "style": "default",
+      "label": "Llamar por teléfono",
+      "sublabel": "phone",
+      "icon": "phone",
+      "color": "neutral",
+      "href": "tel",
+      "target": "_self"
+    }
+  ]
+}

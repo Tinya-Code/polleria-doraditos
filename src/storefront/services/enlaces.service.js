@@ -1,7 +1,7 @@
 /**
  * Storefront — Links Page Service (`/enlaces`).
  *
- * Loads the block-schema fixture from `src/data/api/enlaces.json` and
+ * Loads the block-schema config from `src/data/config/enlaces.json` and
  * resolves dynamic href aliases against live settings data so the page
  * can be built purely from server-side props.
  *
@@ -17,6 +17,7 @@
  */
 import { buildHrefResolver } from './resolve-href.js';
 import { resolveParsedResource } from './menu.service.js';
+import { extractMenuProducts, hydrateMediaItem } from './blocks.service.js';
 
 /**
  * @typedef {Object} EnlacesMeta
@@ -66,47 +67,26 @@ export async function getEnlaces(settings, galleryItems = [], menuBlocks = []) {
   const blocks = (config.blocks ?? [])
     .filter((b) => b.enabled !== false)
     .map((block) => {
-      const resolved_href = resolve(block.href, block.cta_message) ?? null;
-      const resolved_cta_href = block.cta_href ? resolve(block.cta_href, block.cta_message) : null;
+      const hydrated = hydrateMediaItem(block, resolve);
       const resolved_sublabel = resolveSublabel(block.sublabel, settings);
 
-      // Attach resolved gallery items for gallery-grid blocks.
       let gallerySlice = [];
       if (block.type === 'gallery-grid') {
         const all = galleryItems.flatMap((cat) => (cat.items ?? cat));
         gallerySlice = all.slice(0, block.max_items ?? 6);
       }
 
-      // Attach resolved products for product-carousel blocks.
-      // Strategy is selected by `block.filter`:
-      //   "recommended" → products flagged `is_recommended` across all menu
-      //                   blocks (same extraction as the landing strip);
-      //   unset/other   → legacy `category_filter` name-substring match.
       let carouselProducts = [];
       if (block.type === 'product-carousel') {
-        let allProducts;
-        if (block.filter === 'recommended') {
-          allProducts = menuBlocks.flatMap((mb) =>
-            (mb.categories ?? []).flatMap((cat) =>
-              (cat.products ?? []).filter((p) => p.is_recommended && !p.is_hidden)
-            )
-          );
-        } else {
-          const filter = block.category_filter?.toLowerCase() ?? null;
-          allProducts = menuBlocks.flatMap((mb) =>
-            (mb.categories ?? []).flatMap((cat) => {
-              const match = !filter || cat.name.toLowerCase().includes(filter);
-              return match ? (cat.products ?? []).filter((p) => !p.is_hidden) : [];
-            })
-          );
-        }
-        carouselProducts = allProducts.slice(0, block.max_items ?? 8);
+        carouselProducts = extractMenuProducts(menuBlocks, {
+          strategy: block.filter === 'recommended' ? 'recommended' : 'category',
+          categoryFilter: block.category_filter ?? null,
+          maxItems: block.max_items ?? 8,
+        });
       }
 
       return {
-        ...block,
-        resolved_href,
-        resolved_cta_href,
+        ...hydrated,
         resolved_sublabel,
         _gallery: gallerySlice,
         _products: carouselProducts,

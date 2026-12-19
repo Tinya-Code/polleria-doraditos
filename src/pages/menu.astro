@@ -45,7 +45,8 @@ import MenuPage from "../storefront/layout/menu-page.astro";
 import CategoryNav from "../storefront/menu/category-nav.astro";
 import MenuBlock from "../storefront/menu/blocks/menu-block.astro";
 import BlockCombos from "../storefront/menu/blocks/block-combos.astro";
-import IllustrationCell from "../storefront/menu/blocks/illustration-cell.astro";
+import BlockPromotions from "../storefront/menu/blocks/block-promotions.astro";
+import { resolveOrderedBlockIds } from "../storefront/menu/blocks/layout-presets";
 import CartTrigger from "../storefront/commerce/cart/cart-trigger.astro";
 import WhatsAppButton from "../storefront/ui/whatsapp-button.astro";
 import WhatsAppContacts from "../storefront/ui/whatsapp-contacts.astro";
@@ -55,8 +56,8 @@ import RestaurantClosedModal from "../storefront/ui/restaurant-closed-modal.astr
 import FlyerModal from "../storefront/ui/flyer-modal.astro";
 import ReviewModal from "../storefront/ui/review-modal.astro";
 import { loadStorefront } from "../storefront/services/index.js";
+import { WhatsApp } from "../storefront/utils/whatsapp.js";
 import type { MenuCategory, MenuProduct } from "../storefront/types/menu";
-
 
 /** Storefront payload loaded once at build time. */
 const {
@@ -77,8 +78,12 @@ const {
 const canOrder = settings?.delivery?.enabled ?? true;
 const maxOrderQuantity = settings?.max_order_quantity ?? 99;
 const strictSchedule = settings?.strict_schedule ?? true;
-const whatsappPhone = settings?.whatsapp?.number ?? "";
-const whatsappTemplate = settings?.whatsapp?.message_template ?? null;
+const primaryWhatsapp = WhatsApp.getPrimaryContact(settings, { role: "orders" });
+const whatsappPhone = primaryWhatsapp?.e164Digits ?? "";
+const whatsappTemplate = primaryWhatsapp?.message_template ?? settings?.whatsapp?.message_template ?? null;
+const whatsappButtonHref = primaryWhatsapp
+  ? WhatsApp.linkForContact(primaryWhatsapp, whatsappTemplate ?? "Hola, me gustaría información")
+  : null;
 
 /** `allCategories` from `Menu.ngOnInit` — `{ category }` wrappers. */
 const allCategories: Array<{ category: MenuCategory }> = blocks.flatMap(
@@ -94,16 +99,12 @@ const allProducts: MenuProduct[] = blocks.flatMap((block) =>
 const cats = (id: string) =>
   blocks.find((block) => block?.id === id)?.categories ?? [];
 
+/** Fixed 7 ordered block IDs (`block-1` … `block-7`). */
+const orderedBlockIds = resolveOrderedBlockIds(blocks);
+
 /** The "updating the menu" state renders only when every list is empty. */
 const hasContent =
   blocks.length > 0 || combos.length > 0 || promotions.length > 0;
-
-/**
- * Block-7 illustration list. This is the wiring point for the postres
- * payload — the API does not expose it yet, so the cell renders empty
- * (the same behavior BaseTemplate had before F7).
- */
-const postresImages: { url?: string }[] = [];
 
 /**
  * The hours attribute is omitted entirely when the schedule never arrived:
@@ -116,7 +117,7 @@ const hoursJson =
     : JSON.stringify(rawHours).replace(/</g, "\\u003c");
 ---
 
-<Layout title="Menú" seo={settings?.seo ?? null}>
+<Layout title="Menú" seo={settings?.seo ?? null} settings={settings}>
   <div data-menu-page>
     <CategoryNav categories={allCategories} />
 
@@ -128,136 +129,78 @@ const hoursJson =
       theme={theme}
     >
       <div class:list={["h-full w-auto mx-2", hasContent && "py-12"]}>
-        <BlockCombos combos={combos} canOrder={canOrder} />
-
-        <!-- block-4: POLLO A LA BRASA — first menu.json block, right after the offer sliders -->
-        <MenuBlock
-          categories={cats("block-4")}
-          decorations={theme.blocks?.["block-4"]}
+        <BlockPromotions
+          promotions={promotions}
           canOrder={canOrder}
-          outerClass="grid-cols-1 md:grid-cols-1 gap-x-12 gap-y-16 items-start"
-          cardsClass="grid-cols-2 md:grid-cols-4 gap-8"
+          cardDesign={theme.cards?.promotion}
+          sectionConfig={theme.offers?.promotions}
+        />
+        <BlockCombos
+          combos={combos}
+          canOrder={canOrder}
+          cardDesign={theme.cards?.combo}
+          sectionConfig={theme.offers?.combos}
         />
 
-        <!-- block-1: FRITURAS — cards flush left, papas fritas parallax on the right (hidden < md) -->
-        <MenuBlock
-          categories={cats("block-1")}
-          decorations={theme.blocks?.["block-1"]}
-          canOrder={canOrder}
-          outerClass="grid-cols-4 md:grid-cols-12 gap-x-12 gap-y-16"
-          categorySectionClass="col-span-12 md:col-span-8"
-          cardsClass="grid-cols-2 md:grid-cols-3 gap-8"
-          sectionAttrs={{ "data-block-1": "" }}
-        />
-
-        <!-- block-3: PLATOS A LA CARTA — cards flush left, wok saltado parallax on the right (hidden < md) -->
-        <MenuBlock
-          categories={cats("block-3")}
-          decorations={theme.blocks?.["block-3"]}
-          canOrder={canOrder}
-          outerClass="grid-cols-4 md:grid-cols-12 gap-x-12 gap-y-16"
-          categorySectionClass="col-span-3 md:col-span-9"
-          cardsClass="grid-cols-2 md:grid-cols-3 justify-items-center gap-8"
-          sectionAttrs={{ "data-block-2": "" }}
-        />
-
-        <!-- block-2: plain categories, single column → 2-up cards (antepenúltimo) -->
-        <MenuBlock
-          categories={cats("block-2")}
-          decorations={theme.blocks?.["block-2"]}
-          canOrder={canOrder}
-          outerClass="grid-cols-2 md:grid-cols-12 gap-x-12 gap-y-16"
-          categorySectionClass="col-span-3 md:col-span-12"
-          cardsClass="grid-cols-2 md:grid-cols-4 gap-8"
-          sectionAttrs={{ "data-block-2": "" }}
-        />
-
-        <!-- block-5: 2-up cards from mobile -->
-        <MenuBlock
-          categories={cats("block-5")}
-          decorations={theme.blocks?.["block-5"]}
-          canOrder={canOrder}
-          outerClass="grid-cols-2 md:grid-cols-12 gap-x-12 gap-y-16"
-          categorySectionClass="col-span-3 md:col-span-10 md:col-start-2"
-          cardsClass="grid-cols-2 md:grid-cols-3 gap-8"
-        />
-
-        <!-- block-6: BEBIDAS — no side decoration, so the category takes the
-             full width and the card grid grows with the viewport.
-             Its category's `card` map in menu.json points both `range-*`
-             states at the pizza designs and `flat-with-image` at the bebidas
-             card — that data is the whole override mechanism now. -->
-        <MenuBlock
-          categories={cats("block-6")}
-          canOrder={canOrder}
-          outerClass="grid-cols-1 items-start"
-          categorySectionClass="w-full"
-          cardsClass="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8"
-        />
-
-        <!-- block-7: dessert illustration cell -->
-        <MenuBlock
-          categories={cats("block-7")}
-          decorations={theme.blocks?.["block-7"]}
-          canOrder={canOrder}
-          outerClass="grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 items-start"
-          cardsClass="grid-cols-2 md:grid-cols-1"
-        >
-          <IllustrationCell
-            slot="extra"
-            images={postresImages}
-            label="Postres"
+        {orderedBlockIds.map((blockId) => (
+          <MenuBlock
+            blockId={blockId}
+            categories={cats(blockId)}
+            layoutConfig={theme.blocks?.[blockId]}
+            defaultLayout={theme.menu?.default_layout}
+            cardsConfig={theme.cards}
+            canOrder={canOrder}
           />
-        </MenuBlock>
+        ))}
       </div>
-      {
-        !hasContent && (
-          <div class="flex flex-col items-center justify-center py-20 text-white italic font-medium">
-            <p class="text-xl">Estamos actualizando nuestra carta...</p>
-            <p class="text-sm mt-2">
-              Danos un momento para prepararte lo mejor.
-            </p>
-          </div>
-        )
-      }
+      {!hasContent && (
+        <div class="flex flex-col items-center justify-center py-20 text-white italic font-medium">
+          <p class="text-xl">Estamos actualizando nuestra carta...</p>
+          <p class="text-sm mt-2">Danos un momento para prepararte lo mejor.</p>
+        </div>
+      )}
     </MenuPage>
 
     <CartTrigger />
 
-    <WhatsAppButton phone={whatsappPhone} message={whatsappTemplate} />
+    <WhatsAppButton
+      href={whatsappButtonHref}
+      phone={whatsappPhone}
+      message={whatsappTemplate}
+    />
 
     <SidebarCart settings={settings} />
 
     <!-- Product dialogs: one pre-rendered instance per product and promotion
          (44 hosts), all hidden. On card click, openDialog() looks up the host
          by id and unhides it — the dialog is never refilled client-side. -->
-    {
-      allProducts.map((product) => (
-        <div data-product-detail-host={product.id} hidden>
-          <ProductDetail
-            product={product}
-            maxQuantity={maxOrderQuantity}
-            canOrder={canOrder}
-            whatsappPhone={whatsappPhone}
-          />
-        </div>
-      ))
-    }
-    {
-      promotions.map((promotion) => (
-        <div data-product-detail-host={promotion.id} hidden>
-          <ProductDetail
-            product={promotion}
-            maxQuantity={maxOrderQuantity}
-            canOrder={canOrder}
-            whatsappPhone={whatsappPhone}
-          />
-        </div>
-      ))
-    }
+    {allProducts.map((product) => (
+      <div data-product-detail-host={product.id} hidden>
+        <ProductDetail
+          product={product}
+          maxQuantity={maxOrderQuantity}
+          canOrder={canOrder}
+          whatsappPhone={whatsappPhone}
+        />
+      </div>
+    ))}
+    {promotions.map((promotion) => (
+      <div data-product-detail-host={promotion.id} hidden>
+        <ProductDetail
+          product={promotion}
+          maxQuantity={maxOrderQuantity}
+          canOrder={canOrder}
+          whatsappPhone={whatsappPhone}
+        />
+      </div>
+    ))}
 
-    <RestaurantClosedModal businessHours={businessHours} strictSchedule={strictSchedule} />
+    <RestaurantClosedModal
+      businessHours={businessHours}
+      strictSchedule={strictSchedule}
+    />
     <FlyerModal flyers={flyers} />
+    <WhatsAppContacts settings={settings} />
     <ReviewModal
       googleMapsUrl={googleMapsUrl}
       restaurantName={restaurant?.name}
@@ -265,23 +208,18 @@ const hoursJson =
     />
   </div>
 
-  {
-    hoursJson !== null && (
-      <div
-        id="business-hours-data"
-        data-business-hours={hoursJson}
-        data-strict-schedule={String(strictSchedule)}
-        hidden
-      />
-    )
-  }
+  {hoursJson !== null && (
+    <div
+      id="business-hours-data"
+      data-business-hours={hoursJson}
+      data-strict-schedule={String(strictSchedule)}
+      hidden
+    />
+  )}
 
   <script>
-import { cartService } from "../storefront/services/cart.service.js";
-import {
-readJson,
-readProduct,
-} from "../storefront/utils/dom";
+    import { cartService } from "../storefront/services/cart.service.js";
+    import { readJson, readProduct } from "../storefront/utils/dom";
 
     // ─── Product dialog ──────────────────────────────────────────────────────
     // Every product has its own pre-rendered dialog in the DOM, hidden by

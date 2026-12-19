@@ -1,0 +1,142 @@
+---
+/**
+ * Shared video player used by both `/enlaces` (`block-video.astro`) and `/`
+ * (`home-media.astro`). Supports YouTube, TikTok, Facebook embeds and local
+ * video files under `public/` or `src/assets/`.
+ */
+import {
+  normalizeProvider,
+  resolveAspect,
+  buildConfiguredEmbedUrl,
+  resolveFromAssets,
+  PROVIDER_LABELS,
+} from '../utils/video';
+
+interface Props {
+  item: Record<string, any>;
+  variant?: 'compact' | 'card';
+  headingTag?: 'h2' | 'h3';
+}
+
+const {
+  item,
+  variant = 'card',
+  headingTag = variant === 'compact' ? 'h2' : 'h3',
+} = Astro.props;
+
+const assetVideos = import.meta.glob('/src/assets/**/*.{mp4,webm,mov,m4v}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const provider = normalizeProvider(item.provider);
+const autoplay = Boolean(item.autoplay);
+const effectiveMuted = autoplay ? true : Boolean(item.muted);
+const loop = Boolean(item.loop);
+const controls = item.controls !== false;
+const { cssAspect, vertical } = resolveAspect(provider, item.aspect);
+const label = PROVIDER_LABELS[provider] ?? 'Video';
+
+const isLocal = provider === 'local';
+const localSrc = isLocal
+  ? resolveFromAssets(item.src ?? item.video_url ?? item.video_id, assetVideos)
+  : null;
+const localWebm = isLocal ? resolveFromAssets(item.src_webm, assetVideos) : null;
+const localPoster =
+  isLocal && item.poster
+    ? (resolveFromAssets(item.poster, assetVideos) ?? item.poster)
+    : undefined;
+const embedSrc = isLocal
+  ? null
+  : buildConfiguredEmbedUrl(provider, item.video_id, {
+      autoplay,
+      muted: effectiveMuted,
+      loop,
+      controls,
+    });
+
+const hasContent = isLocal ? Boolean(localSrc) : Boolean(embedSrc);
+const containerClasses =
+  'relative w-full mx-auto rounded-2xl overflow-hidden border border-white/10 bg-black/30';
+const frameStyle = `aspect-ratio: ${cssAspect};${vertical ? ' max-width: 340px;' : ''}`;
+const Heading = headingTag;
+---
+
+{hasContent && (
+  <div class="space-y-2" data-video-player={item.id}>
+    {item.title && (
+      <Heading class="text-base font-bold text-white px-0.5">{item.title}</Heading>
+    )}
+
+    <div class={containerClasses} style={frameStyle}>
+      {isLocal ? (
+        <video
+          class="absolute inset-0 w-full h-full object-contain bg-black"
+          controls={controls}
+          muted={effectiveMuted}
+          loop={loop}
+          playsinline
+          preload={autoplay ? 'auto' : 'metadata'}
+          poster={localPoster}
+          data-autoplay-visible={autoplay ? 'true' : undefined}
+          aria-label={item.title ?? 'Video'}
+        >
+          {localWebm && <source src={localWebm} type="video/webm" />}
+          <source src={localSrc} type="video/mp4" />
+          Tu navegador no soporta la reproducción de video.
+        </video>
+      ) : (
+        <iframe
+          src={embedSrc}
+          title={item.title ?? `${label} video`}
+          class="absolute inset-0 w-full h-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          frameborder="0"
+        />
+      )}
+    </div>
+
+    {item.caption && (
+      <p
+        class:list={[
+          'text-xs text-primary-text/50 px-0.5 leading-relaxed',
+          (vertical || variant === 'compact') && 'text-center',
+        ]}
+      >
+        {item.caption}
+      </p>
+    )}
+  </div>
+)}
+
+{isLocal && autoplay && (
+  <script>
+    const videos = document.querySelectorAll<HTMLVideoElement>(
+      'video[data-autoplay-visible="true"]'
+    );
+    if (videos.length > 0) {
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const video = entry.target as HTMLVideoElement;
+              if (entry.isIntersecting) {
+                video.play().catch(() => {});
+              } else {
+                video.pause();
+              }
+            });
+          },
+          { threshold: 0.4 }
+        );
+        videos.forEach((video) => observer.observe(video));
+      } else {
+        videos.forEach((video) => video.play().catch(() => {}));
+      }
+    }
+  </script>
+)}

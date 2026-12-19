@@ -11,6 +11,17 @@
       "title": null,
       "tagline": null,
       "show_hours_badge": true,
+      "cta_whatsapp": {
+        "enabled": true,
+        "label": "Pedir por WhatsApp",
+        "href": "whatsapp",
+        "message": "Hola, quiero pedir pollo a la brasa 🍗"
+      },
+      "cta_menu": {
+        "enabled": true,
+        "label": "Ver menú completo",
+        "href": "/menu"
+      },
       "background_video": {
         "enabled": true,
         "src": "/images/pollo-a-la-brasa.webm",
@@ -25,17 +36,6 @@
         "overlay_from": 0.15,
         "overlay_to": 0.7,
         "overlay_range_vh": 45
-      },
-      "cta_whatsapp": {
-        "enabled": true,
-        "label": "Pedir por WhatsApp",
-        "href": "whatsapp",
-        "message": "Hola, quiero pedir pollo a la brasa 🍗"
-      },
-      "cta_menu": {
-        "enabled": true,
-        "label": "Ver menú completo",
-        "href": "/menu"
       }
     },
     {
@@ -85,9 +85,9 @@
           "type": "video",
           "enabled": true,
           "layout": "half",
+          "title": "Venta de agua Mineral",
           "provider": "tiktok",
           "video_id": "7704858044626144530",
-          "title": "Venta de agua Mineral",
           "caption": "Promocion 10 lt. x 11 soles - entrega en local"
         },
         {
@@ -95,9 +95,9 @@
           "type": "video",
           "enabled": true,
           "layout": "half",
+          "title": "ubicacion",
           "provider": "tiktok",
           "video_id": "7709643439410859282",
-          "title": "ubicacion",
           "caption": "Curva de motocros, frente al colegio Mi Peru"
         }
       ]

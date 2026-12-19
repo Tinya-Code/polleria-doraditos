@@ -1,0 +1,2479 @@
+---
+import './studio.css';
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual Studio — Local Dev</title>
+  </head>
+  <body class="h-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased">
+    <div class="flex h-full flex-col">
+      <!-- Top Bar -->
+      <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-900 px-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold">
+            VS
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-semibold text-zinc-100 leading-tight truncate">
+              Visual Studio
+            </h1>
+            <p class="text-[11px] text-zinc-400 leading-tight truncate">
+              Solo dev local · 0 KB en producción
+            </p>
+          </div>
+        </div>
+
+        <!-- Route Switcher -->
+        <div class="hidden md:flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
+          <button type="button" data-route="/" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Landing (/)</button>
+          <button type="button" data-route="/menu" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium bg-zinc-800 text-zinc-100 transition-colors">Menú (/menu)</button>
+          <button type="button" data-route="/enlaces" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Enlaces</button>
+          <button type="button" data-route="/galeria" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Galería</button>
+        </div>
+
+        <!-- Viewport & Save Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
+            <button type="button" data-vp="100%" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium bg-zinc-800 text-amber-300 cursor-pointer">Desktop</button>
+            <button type="button" data-vp="768px" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer">Tablet</button>
+            <button type="button" data-vp="390px" data-vpmode="mobile" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer">Mobile</button>
+          </div>
+          <button type="button" id="canvas-toggle" class="hidden sm:inline-flex items-center gap-1 rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer" title="Arrastrar y redimensionar decoraciones directo en la vista previa">
+            Canvas ON
+          </button>
+          <button type="button" id="sync-api-btn" class="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer" title="Actualizar snapshot local de la API en .astro/dev-api-cache.json">
+            <span id="api-cache-label">Sincronizar API</span>
+          </button>
+          <span id="status-badge" class="hidden sm:inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+            Cargando…
+          </span>
+          <button type="button" id="discard-btn" class="hidden rounded-lg border border-red-500/40 bg-red-950/60 px-2.5 py-1.5 text-xs font-medium text-red-200 hover:bg-red-900/70 transition-colors cursor-pointer" title="Descartar cambios en memoria y volver al JSON guardado en disco">
+            Descartar
+          </button>
+          <button type="button" id="reload-preview" class="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer">
+            Recargar
+          </button>
+          <button type="button" id="save-btn" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40 transition-colors cursor-pointer">
+            Guardar <span class="hidden sm:inline opacity-70 font-normal ml-0.5">⌘S</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <div class="flex flex-1 min-h-0">
+        <!-- Left Editor Panel -->
+        <aside class="flex w-full sm:w-[460px] shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/80 min-h-0">
+          <!-- Primary Tabs -->
+          <nav class="grid grid-cols-4 border-b border-zinc-800 bg-zinc-900 text-[11px] font-semibold">
+            <button type="button" data-tab="theme" class="tab-btn border-b-2 border-amber-500 py-3 text-amber-400 transition-colors cursor-pointer">
+              Tema & Menú
+            </button>
+            <button type="button" data-tab="landing" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              Landing
+            </button>
+            <button type="button" data-tab="enlaces" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              Enlaces
+            </button>
+            <button type="button" data-tab="files" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              Archivos
+            </button>
+          </nav>
+
+          <div id="error-box" class="hidden m-3 rounded-lg border border-red-500/40 bg-red-950/70 p-3 text-xs text-red-200 whitespace-pre-wrap"></div>
+
+          <div id="editor-body" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+            <p class="text-xs text-zinc-400">Cargando configuración local…</p>
+          </div>
+        </aside>
+
+        <!-- Right Live Preview (Double-Buffered) -->
+        <main class="hidden sm:flex flex-1 min-w-0 flex-col bg-zinc-950 p-3.5 overflow-hidden items-center justify-center">
+          <div id="preview-shell" class="relative w-full h-full max-w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl overflow-hidden transition-[width] duration-200">
+            <iframe id="preview-frame-a" src="/menu" class="absolute inset-0 w-full h-full bg-zinc-950 z-10 opacity-100 transition-opacity duration-150" title="Vista previa en vivo"></iframe>
+            <iframe id="preview-frame-b" src="about:blank" class="absolute inset-0 w-full h-full bg-zinc-950 z-0 opacity-0 pointer-events-none transition-opacity duration-150" title="Vista previa buffer"></iframe>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Shared Asset Picker Modal -->
+    <div id="asset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div class="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-100">Biblioteca de archivos (`public/images/`)</h2>
+            <p class="text-xs text-zinc-400">Seleccioná un archivo existente, creá carpetas o subí uno nuevo.</p>
+          </div>
+          <button type="button" id="asset-modal-close" class="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+        <div id="asset-modal-body" class="flex flex-1 flex-col min-h-0 overflow-hidden p-4 gap-3"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-[60] hidden rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-xl"></div>
+
+    <script>
+      import {
+        createCanvasController,
+        resolveDecorTarget,
+        ensureEditablePos,
+      } from './canvas-controller.js';
+
+      const FIXED_BLOCKS = ['block-1', 'block-2', 'block-3', 'block-4', 'block-5', 'block-6', 'block-7'];
+      const TAB_ROUTES = { theme: '/menu', landing: '/', enlaces: '/enlaces' };
+
+      const PRESET_OPTIONS = [
+        { value: 'full', label: 'Ancho completo (sin decoración)' },
+        { value: 'centered', label: 'Centrado (10/12)' },
+        { value: 'decor-right', label: 'Decoración derecha (8/4)' },
+        { value: 'decor-right-wide', label: 'Decoración derecha angosta (9/3)' },
+        { value: 'decor-left', label: 'Decoración izquierda (4/8)' },
+        { value: 'split-extra', label: 'Dividido 2 columnas (block-7)' },
+      ];
+
+      const ANIMATION_OPTIONS = [
+        { value: '', label: 'Ninguna (estática)' },
+        { value: 'parallax', label: 'Parallax al hacer scroll' },
+      ];
+
+      const ANCHOR_OPTIONS = [
+        { value: 'top', label: 'Arriba' },
+        { value: 'center', label: 'Centro' },
+        { value: 'bottom', label: 'Abajo' },
+      ];
+
+      const SLOT_OPTIONS = [
+        { value: 'right', label: 'Derecha' },
+        { value: 'left', label: 'Izquierda' },
+        { value: 'extra', label: 'Extra' },
+      ];
+
+      const GAP_OPTIONS = [
+        { value: 'sm', label: 'Chico' },
+        { value: 'md', label: 'Medio' },
+        { value: 'lg', label: 'Grande' },
+      ];
+
+      const ASPECT_OPTIONS = [
+        { value: '', label: 'Automático (9:16 TikTok, 16:9 resto)' },
+        { value: '9:16', label: '9:16 Vertical (TikTok / Reels)' },
+        { value: '4:5', label: '4:5 Retrato' },
+        { value: '1:1', label: '1:1 Cuadrado' },
+        { value: '16:9', label: '16:9 Horizontal' },
+      ];
+
+      const HEADER_ICON_OPTIONS = [
+        { value: 'images', label: 'Galería (images)' },
+        { value: 'map-pin', label: 'Ubicación (map-pin)' },
+        { value: 'utensils', label: 'Menú (utensils)' },
+        { value: 'whatsapp', label: 'WhatsApp' },
+      ];
+
+      const LINK_ICON_OPTIONS = [
+        { value: 'whatsapp', label: 'WhatsApp' },
+        { value: 'utensils', label: 'Menú (utensils)' },
+        { value: 'instagram', label: 'Instagram' },
+        { value: 'facebook', label: 'Facebook' },
+        { value: 'tiktok', label: 'TikTok' },
+        { value: 'map-pin', label: 'Ubicación (map-pin)' },
+        { value: 'phone', label: 'Teléfono (phone)' },
+      ];
+
+      const LINK_COLOR_OPTIONS = [
+        { value: 'default', label: 'Primario (default)' },
+        { value: 'instagram', label: 'Instagram (rosa)' },
+        { value: 'facebook', label: 'Facebook (azul)' },
+        { value: 'tiktok', label: 'TikTok (cian)' },
+        { value: 'amber', label: 'Ámbar' },
+        { value: 'neutral', label: 'Neutro (blanco)' },
+      ];
+
+      const NAV_ICON_OPTIONS = [
+        { value: 'utensils', label: 'Menú (utensils)' },
+        { value: 'images', label: 'Galería (images)' },
+        { value: 'share-2', label: 'Contacto (share-2)' },
+        { value: 'phone', label: 'Teléfono (phone)' },
+        { value: 'map-pin', label: 'Mapa (map-pin)' },
+      ];
+
+      const state = {
+        activeTab: 'theme',
+        themeSubTab: 'blocks',
+        selectedBlock: 'block-1',
+        activeRoute: '/menu',
+        expandedLanding: new Set(),
+        expandedLandingMedia: new Set(),
+        expandedEnlaces: new Set(),
+        dirty: { theme: false, landing: false, enlaces: false },
+        theme: null,
+        landing: null,
+        enlaces: null,
+        menuBlocks: [],
+        cardCatalog: { combo: [], promotion: [], product: [], productStates: [] },
+        viewportWidth: '100%',
+        viewportMode: 'desktop',
+        canvasEnabled: true,
+        selectedDecorKey: null,
+        apiCache: { mode: 'local', syncedAt: null, count: 0 },
+        assets: [],
+        folders: [],
+        mediaFilter: { folder: 'ALL', query: '', kind: 'all', uploadFolder: 'uploads' },
+        modalFilter: { folder: 'ALL', query: '', kind: 'all', uploadFolder: 'uploads' },
+        assetCallback: null,
+      };
+
+      const editorBody = document.getElementById('editor-body');
+      const errorBox = document.getElementById('error-box');
+      const statusBadge = document.getElementById('status-badge');
+      const saveBtn = document.getElementById('save-btn');
+      const discardBtn = document.getElementById('discard-btn');
+      const canvasToggleBtn = document.getElementById('canvas-toggle');
+      const syncApiBtn = document.getElementById('sync-api-btn');
+      const apiCacheLabel = document.getElementById('api-cache-label');
+      const previewFrameA = document.getElementById('preview-frame-a');
+      const previewFrameB = document.getElementById('preview-frame-b');
+      const previewShell = document.getElementById('preview-shell');
+      const assetModal = document.getElementById('asset-modal');
+      const assetModalBody = document.getElementById('asset-modal-body');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      let activeFrame = previewFrameA;
+      let previewSeq = 0;
+      const draftTimers = { theme: null, landing: null, enlaces: null };
+
+      // ─── DOM helpers ────────────────────────────────────────────────────────
+      function el(tag, className = '', attrs = {}) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      function showToast(msg, tone = 'ok') {
+        clearTimeout(toastTimer);
+        toastEl.textContent = msg;
+        toastEl.className =
+          'fixed bottom-4 right-4 z-[60] rounded-lg border px-3.5 py-2 text-xs font-medium shadow-xl ' +
+          (tone === 'error'
+            ? 'border-red-500/40 bg-red-950 text-red-100'
+            : 'border-emerald-500/40 bg-zinc-900 text-emerald-300');
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          errorBox.classList.add('hidden');
+          errorBox.textContent = '';
+          return;
+        }
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+
+      function updateBoundInputs(decorKey, pos, mode) {
+        if (!decorKey || !pos) return;
+        const fields = ['offset_x', 'offset_y', 'width'];
+        fields.forEach((field) => {
+          const val = pos[field];
+          if (val === undefined) return;
+          document
+            .querySelectorAll(`[data-studio-bind="${decorKey}:${mode}:${field}"]`)
+            .forEach((input) => {
+              input.value = String(val);
+            });
+        });
+      }
+
+      const canvas = createCanvasController({
+        getIframe: () => activeFrame,
+        getState: () => ({
+          theme: state.theme,
+          viewportMode: state.viewportMode,
+          canvasEnabled: state.canvasEnabled && state.activeRoute === '/menu',
+          selectedDecorKey: state.selectedDecorKey,
+        }),
+        onSelect: (decorKey) => {
+          if (state.selectedDecorKey === decorKey) return;
+          state.selectedDecorKey = decorKey;
+          if (decorKey) {
+            const [blockId] = decorKey.split(':');
+            if (FIXED_BLOCKS.includes(blockId)) {
+              state.activeTab = 'theme';
+              state.themeSubTab = 'blocks';
+              state.selectedBlock = blockId;
+              document.querySelectorAll('.tab-btn').forEach((btn) => {
+                const active = btn.dataset.tab === 'theme';
+                btn.className =
+                  'tab-btn border-b-2 py-3 transition-colors cursor-pointer ' +
+                  (active
+                    ? 'border-amber-500 text-amber-400'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-200');
+              });
+              renderActiveEditor();
+              const selectedCard = document.querySelector(`[data-studio-card="${decorKey}"]`);
+              selectedCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          } else {
+            document.querySelectorAll('[data-studio-card]').forEach((node) => {
+              node.classList.remove('ring-2', 'ring-amber-500/80', 'ring-cyan-400/80');
+            });
+          }
+          canvas.updateHud();
+        },
+        onMutate: (decorKey, pos, mode) => {
+          updateBoundInputs(decorKey, pos, mode);
+          state.dirty.theme = true;
+          updateStatus();
+        },
+        onCommit: () => {
+          scheduleDraftSync('theme', { reload: false, delay: 350 });
+        },
+      });
+
+      function updateApiCacheBadge() {
+        if (!apiCacheLabel || !syncApiBtn) return;
+        const c = state.apiCache || {};
+        if (c.mode === 'api') {
+          apiCacheLabel.textContent = c.count > 0 ? `API caché (${c.count})` : 'Sincronizar API';
+          syncApiBtn.title = c.syncedAt
+            ? `Último snapshot: ${new Date(c.syncedAt).toLocaleString()} · Clic para actualizar desde GAS`
+            : 'Clic para descargar snapshot de GAS a .astro/dev-api-cache.json';
+        } else {
+          apiCacheLabel.textContent = 'Modo local';
+          syncApiBtn.title = 'Usando fixtures en src/data/api/. Clic para limpiar caché dev.';
+        }
+      }
+
+      function updateCanvasButton() {
+        if (!canvasToggleBtn) return;
+        const on = state.canvasEnabled;
+        canvasToggleBtn.textContent = on ? 'Canvas ON' : 'Canvas OFF';
+        canvasToggleBtn.className =
+          'hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ' +
+          (on
+            ? 'border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+            : 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:text-zinc-100');
+      }
+
+      function setViewport(width, mode) {
+        state.viewportWidth = width;
+        state.viewportMode = mode;
+        previewShell.style.width = width;
+        document.querySelectorAll('.vp-btn').forEach((b) => {
+          const active = b.dataset.vp === width;
+          b.className =
+            'vp-btn rounded-md px-2 py-1 text-[11px] font-medium cursor-pointer ' +
+            (active
+              ? mode === 'mobile'
+                ? 'bg-cyan-500/20 text-cyan-300'
+                : 'bg-zinc-800 text-amber-300'
+              : 'text-zinc-400 hover:text-zinc-100');
+        });
+        if (state.activeTab === 'theme' && state.themeSubTab === 'blocks') {
+          renderActiveEditor();
+        }
+        // Recompute HUD after CSS width transition settles.
+        canvas.updateHud();
+        setTimeout(() => canvas.updateHud(), 240);
+      }
+
+      async function pushDraft(name) {
+        const res = await fetch(`/__dev-studio/draft/${name}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state[name]),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const details = Array.isArray(data.issues) ? `\n${data.issues.join('\n')}` : '';
+          showError(`Borrador pendiente (corregí para previsualizar):\n${data.error || ''}${details}`);
+          return false;
+        }
+        showError('');
+        return true;
+      }
+
+      function scheduleDraftSync(name, { reload = true, delay = reload ? 220 : 450 } = {}) {
+        if (!['theme', 'landing', 'enlaces'].includes(name)) return;
+        clearTimeout(draftTimers[name]);
+        draftTimers[name] = setTimeout(async () => {
+          draftTimers[name] = null;
+          try {
+            const ok = await pushDraft(name);
+            if (ok && reload && state.activeTab === name) {
+              swapPreviewRoute(state.activeRoute, { preserveScroll: true });
+            }
+          } catch (err) {
+            showError(`Error al sincronizar borrador: ${err.message || err}`);
+          }
+        }, delay);
+      }
+
+      function markDirty(name = state.activeTab, { liveOnly = false } = {}) {
+        if (!['theme', 'landing', 'enlaces'].includes(name)) return;
+        state.dirty[name] = true;
+        updateStatus();
+        scheduleDraftSync(name, { reload: !liveOnly });
+      }
+
+      function updateStatus(override) {
+        const isConfigTab = ['theme', 'landing', 'enlaces'].includes(state.activeTab);
+        saveBtn.disabled = !isConfigTab;
+        if (discardBtn) {
+          discardBtn.classList.toggle('hidden', !isConfigTab || !state.dirty[state.activeTab]);
+        }
+        if (override) {
+          statusBadge.textContent = override;
+          return;
+        }
+        if (!isConfigTab) {
+          statusBadge.textContent = `${state.assets.length} archivos`;
+          statusBadge.className =
+            'hidden sm:inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-300';
+          return;
+        }
+        const dirty = state.dirty[state.activeTab];
+        statusBadge.textContent = dirty ? 'Borrador en vivo' : 'Sincronizado';
+        statusBadge.className =
+          'hidden sm:inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ' +
+          (dirty
+            ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+            : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300');
+      }
+
+      function swapPreviewRoute(route, { preserveScroll = true } = {}) {
+        const seq = ++previewSeq;
+        const current = activeFrame;
+        const buffer = activeFrame === previewFrameA ? previewFrameB : previewFrameA;
+
+        let scrollY = 0;
+        if (preserveScroll) {
+          try {
+            scrollY = current.contentWindow?.scrollY || 0;
+          } catch {}
+        }
+
+        const onLoad = () => {
+          if (seq !== previewSeq) return;
+          if (preserveScroll) {
+            try {
+              buffer.contentWindow?.scrollTo({ top: scrollY, behavior: 'instant' });
+            } catch {
+              try {
+                buffer.contentWindow?.scrollTo(0, scrollY);
+              } catch {}
+            }
+          }
+          buffer.className =
+            'absolute inset-0 w-full h-full bg-zinc-950 z-10 opacity-100 transition-opacity duration-150';
+          current.className =
+            'absolute inset-0 w-full h-full bg-zinc-950 z-0 opacity-0 pointer-events-none transition-opacity duration-150';
+          activeFrame = buffer;
+          canvas.attach(activeFrame);
+        };
+
+        buffer.addEventListener('load', onLoad, { once: true });
+        const sep = route.includes('?') ? '&' : '?';
+        buffer.src = `${route}${sep}_draft=${Date.now()}`;
+      }
+
+      function reloadPreview() {
+        swapPreviewRoute(state.activeRoute, { preserveScroll: true });
+      }
+
+      function setRoute(route) {
+        state.activeRoute = route;
+        document.querySelectorAll('.route-btn').forEach((btn) => {
+          const active = btn.dataset.route === route;
+          btn.className =
+            'route-btn rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ' +
+            (active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-100');
+        });
+        swapPreviewRoute(route, { preserveScroll: false });
+      }
+
+      function setTab(tab) {
+        state.activeTab = tab;
+        showError('');
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.className =
+            'tab-btn border-b-2 py-3 transition-colors cursor-pointer ' +
+            (active
+              ? 'border-amber-500 text-amber-400'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200');
+        });
+        if (TAB_ROUTES[tab] && state.activeRoute !== TAB_ROUTES[tab]) {
+          setRoute(TAB_ROUTES[tab]);
+        }
+        updateStatus();
+        renderActiveEditor();
+      }
+
+      // ─── Form Controls ──────────────────────────────────────────────────────
+      function card(title, subtitle) {
+        const box = el('section', 'rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 space-y-3');
+        const head = el('div', 'flex items-center justify-between gap-2');
+        const text = el('div', 'min-w-0');
+        const h = el('h3', 'text-xs font-semibold uppercase tracking-wide text-zinc-200');
+        h.textContent = title;
+        text.appendChild(h);
+        if (subtitle) {
+          const p = el('p', 'text-[11px] text-zinc-400 mt-0.5');
+          p.textContent = subtitle;
+          text.appendChild(p);
+        }
+        head.appendChild(text);
+        box.appendChild(head);
+        return { box, head };
+      }
+
+      function textInput(label, value, onChange, { placeholder = '', type = 'text', nullable = false, step } = {}) {
+        const wrap = el('label', 'block space-y-1');
+        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        span.textContent = label;
+        const attrs = type === 'textarea' ? { rows: 2, placeholder } : { type, placeholder };
+        if (step !== undefined) attrs.step = String(step);
+        const input = el(
+          type === 'textarea' ? 'textarea' : 'input',
+          'w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          attrs,
+        );
+        input.value = value ?? '';
+        input.addEventListener('input', () => {
+          const raw = input.value;
+          if (type === 'number') {
+            onChange(raw === '' ? (nullable ? null : 0) : Number(raw));
+          } else {
+            onChange(nullable && raw.trim() === '' ? null : raw);
+          }
+          markDirty();
+        });
+        wrap.append(span, input);
+        return wrap;
+      }
+
+      function selectInput(label, value, options, onChange, { numeric = false, emptyAsUndefined = false, liveOnly = false } = {}) {
+        const wrap = el('label', 'block space-y-1');
+        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        span.textContent = label;
+        const sel = el(
+          'select',
+          'w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none',
+        );
+        options.forEach((opt) => {
+          const o = el('option', '', { value: String(opt.value) });
+          o.textContent = opt.label;
+          if (String(opt.value) === String(value ?? '')) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', () => {
+          const val = sel.value;
+          if (emptyAsUndefined && val === '') onChange(undefined);
+          else if (numeric) onChange(Number(val));
+          else onChange(val);
+          markDirty(state.activeTab, { liveOnly });
+        });
+        wrap.append(span, sel);
+        return wrap;
+      }
+
+      function toggleInput(label, checked, onChange, { liveOnly = false } = {}) {
+        const wrap = el('label', 'inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none');
+        const input = el('input', 'h-3.5 w-3.5 rounded border-zinc-600 bg-zinc-900 accent-amber-500', {
+          type: 'checkbox',
+        });
+        input.checked = Boolean(checked);
+        input.addEventListener('change', () => {
+          onChange(input.checked);
+          markDirty(state.activeTab, { liveOnly });
+        });
+        const span = el('span');
+        span.textContent = label;
+        wrap.append(input, span);
+        return wrap;
+      }
+
+      function rangeInput(label, value, min, max, step, onChange, { suffix = 'px', bindKey = null, liveOnly = false } = {}) {
+        const wrap = el('div', 'space-y-1');
+        const row = el('div', 'flex items-center justify-between gap-2 text-[11px]');
+        const lbl = el('span', 'font-medium text-zinc-400');
+        lbl.textContent = label;
+
+        const numWrap = el('div', 'flex items-center gap-1');
+        const numInput = el(
+          'input',
+          'w-16 rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-right font-mono text-[11px] text-zinc-100 focus:border-amber-500 focus:outline-none',
+          {
+            type: 'number',
+            step: String(step),
+            value: String(value ?? 0),
+            ...(bindKey ? { 'data-studio-bind': bindKey } : {}),
+          },
+        );
+        const unit = el('span', 'text-[10px] text-zinc-500');
+        unit.textContent = suffix;
+        numWrap.append(numInput, unit);
+        row.append(lbl, numWrap);
+
+        const slider = el('input', 'w-full accent-amber-500 cursor-pointer', {
+          type: 'range',
+          min: String(min),
+          max: String(max),
+          step: String(step),
+          value: String(value ?? 0),
+          ...(bindKey ? { 'data-studio-bind': bindKey } : {}),
+        });
+
+        const commitVal = (num) => {
+          if (!Number.isFinite(num)) return;
+          slider.value = String(num);
+          numInput.value = String(num);
+          onChange(num);
+          markDirty(state.activeTab, { liveOnly });
+        };
+
+        slider.addEventListener('input', () => commitVal(Number(slider.value)));
+        numInput.addEventListener('input', () => {
+          if (numInput.value === '' || numInput.value === '-') return;
+          commitVal(Number(numInput.value));
+        });
+
+        wrap.append(row, slider);
+        return wrap;
+      }
+
+      function assetInput(label, value, onChange, { nullable = false, folder = 'uploads', kind = 'all' } = {}) {
+        const wrap = el('div', 'space-y-1.5');
+        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        span.textContent = label;
+        const row = el('div', 'flex items-center gap-2');
+
+        const thumb = el('div', 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 text-[9px] text-zinc-500');
+        const paintThumb = (src) => {
+          thumb.innerHTML = '';
+          if (!src) {
+            thumb.textContent = '—';
+            return;
+          }
+          if (/\.(mp4|webm)$/i.test(src)) {
+            thumb.textContent = 'VID';
+            thumb.className = 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-amber-500/40 bg-zinc-900 text-[9px] font-bold text-amber-400';
+            return;
+          }
+          const img = el('img', 'h-full w-full object-contain', { src, alt: '' });
+          thumb.appendChild(img);
+        };
+        paintThumb(value);
+
+        const input = el(
+          'input',
+          'flex-1 min-w-0 rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          { type: 'text', placeholder: '/images/...' },
+        );
+        input.value = value ?? '';
+        input.addEventListener('input', () => {
+          const next = nullable && input.value.trim() === '' ? null : input.value;
+          paintThumb(next);
+          onChange(next);
+          markDirty();
+        });
+
+        const pickBtn = el(
+          'button',
+          'shrink-0 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer',
+          { type: 'button' },
+        );
+        pickBtn.textContent = 'Elegir';
+        pickBtn.addEventListener('click', () => {
+          openAssetModal({ folder, kind }, (url) => {
+            input.value = url;
+            paintThumb(url);
+            onChange(url);
+            markDirty();
+          });
+        });
+
+        row.append(thumb, input, pickBtn);
+        if (nullable) {
+          const clearBtn = el(
+            'button',
+            'shrink-0 rounded-lg border border-zinc-800 px-2 py-1.5 text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer',
+            { type: 'button', title: 'Limpiar valor' },
+          );
+          clearBtn.textContent = '×';
+          clearBtn.addEventListener('click', () => {
+            input.value = '';
+            paintThumb(null);
+            onChange(null);
+            markDirty();
+          });
+          row.appendChild(clearBtn);
+        }
+        wrap.append(span, row);
+        return wrap;
+      }
+
+      function iconBtn(label, title, disabled, onClick, danger = false) {
+        const b = el(
+          'button',
+          'rounded-md border px-1.5 py-0.5 text-[11px] transition-colors disabled:opacity-30 cursor-pointer ' +
+            (danger
+              ? 'border-red-500/30 bg-red-950/50 text-red-300 hover:bg-red-900/60'
+              : 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700'),
+          { type: 'button', title },
+        );
+        b.textContent = label;
+        b.disabled = disabled;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          onClick();
+        });
+        return b;
+      }
+
+      function smallAddBtn(label, onClick) {
+        const b = el(
+          'button',
+          'rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20 cursor-pointer',
+          { type: 'button' },
+        );
+        b.textContent = label;
+        b.addEventListener('click', onClick);
+        return b;
+      }
+
+      function accordionCard({ key, expandedSet, title, badge, enabled, onToggleEnabled, onMoveUp, onMoveDown, onRemove, buildBody }) {
+        const isOpen = expandedSet.has(key);
+        const wrap = el('div', 'rounded-xl border border-zinc-800 bg-zinc-950/70 overflow-hidden');
+        const head = el('div', 'flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-900/70 cursor-pointer hover:bg-zinc-800/60 transition-colors');
+        const left = el('div', 'flex items-center gap-2 min-w-0 flex-1');
+        const chevron = el('span', 'text-[10px] text-zinc-400 w-3 shrink-0');
+        chevron.textContent = isOpen ? '▾' : '▸';
+        const pill = el('span', 'shrink-0 rounded bg-zinc-800 border border-zinc-700 px-1.5 py-0.5 text-[10px] font-mono text-amber-300');
+        pill.textContent = badge;
+        const lbl = el('span', 'text-xs font-medium text-zinc-100 truncate');
+        lbl.textContent = title;
+        left.append(chevron, pill, lbl);
+
+        const right = el('div', 'flex items-center gap-1 shrink-0');
+        if (onToggleEnabled) {
+          const onWrap = el('label', 'flex items-center gap-1 mr-1 cursor-pointer');
+          onWrap.addEventListener('click', (e) => e.stopPropagation());
+          const chk = el('input', 'h-3.5 w-3.5 accent-emerald-500 cursor-pointer', { type: 'checkbox', title: 'Activo' });
+          chk.checked = enabled !== false;
+          chk.addEventListener('change', () => {
+            onToggleEnabled(chk.checked);
+            markDirty();
+          });
+          onWrap.appendChild(chk);
+          right.appendChild(onWrap);
+        }
+        if (onMoveUp) right.appendChild(iconBtn('↑', 'Subir', onMoveUp.disabled, onMoveUp.fn));
+        if (onMoveDown) right.appendChild(iconBtn('↓', 'Bajar', onMoveDown.disabled, onMoveDown.fn));
+        if (onRemove) right.appendChild(iconBtn('×', 'Eliminar', false, onRemove, true));
+
+        head.append(left, right);
+        head.addEventListener('click', () => {
+          if (expandedSet.has(key)) expandedSet.delete(key);
+          else expandedSet.add(key);
+          renderActiveEditor();
+        });
+        wrap.appendChild(head);
+
+        if (isOpen) {
+          const body = el('div', 'p-3 border-t border-zinc-800/80 space-y-2.5');
+          buildBody(body);
+          wrap.appendChild(body);
+        }
+        return wrap;
+      }
+
+      // ─── Shared Video Form Builder (Landing + Enlaces) ──────────────────────
+      function appendVideoFields(container, item, { includeLayout = false } = {}) {
+        if (includeLayout) {
+          container.appendChild(
+            selectInput(
+              'Ancho en fila',
+              item.layout ?? 'full',
+              [
+                { value: 'full', label: 'Completo (full)' },
+                { value: 'half', label: 'Mitad (half)' },
+                { value: 'third', label: 'Tercio (third)' },
+              ],
+              (v) => (item.layout = v),
+            ),
+          );
+        }
+        container.append(
+          textInput('Título', item.title, (v) => (item.title = v)),
+          selectInput(
+            'Proveedor',
+            item.provider ?? 'tiktok',
+            [
+              { value: 'tiktok', label: 'TikTok' },
+              { value: 'youtube', label: 'YouTube' },
+              { value: 'facebook', label: 'Facebook' },
+              { value: 'local', label: 'Archivo local (public/images)' },
+            ],
+            (v) => {
+              item.provider = v;
+              renderActiveEditor();
+            },
+          ),
+        );
+
+        if (item.provider === 'local') {
+          container.append(
+            assetInput('Video principal (.mp4 / .webm)', item.src ?? '', (v) => (item.src = v || ''), {
+              folder: '',
+              kind: 'video',
+            }),
+            assetInput('Fuente WebM opcional', item.src_webm ?? '', (v) => (item.src_webm = v || undefined), {
+              nullable: true,
+              folder: '',
+              kind: 'video',
+            }),
+            assetInput('Poster opcional', item.poster ?? null, (v) => (item.poster = v), {
+              nullable: true,
+              folder: '',
+              kind: 'image',
+            }),
+          );
+        } else {
+          container.appendChild(
+            textInput('ID o URL completa del video', item.video_id ?? '', (v) => (item.video_id = v), {
+              placeholder: 'Ej. 7704858044626144530 o URL de TikTok/YouTube',
+            }),
+          );
+        }
+
+        container.appendChild(
+          selectInput('Proporción (aspect)', item.aspect ?? '', ASPECT_OPTIONS, (v) => {
+            if (v === undefined) delete item.aspect;
+            else item.aspect = v;
+          }, { emptyAsUndefined: true }),
+        );
+
+        const flags = el('div', 'grid grid-cols-2 gap-2 pt-1');
+        flags.append(
+          toggleInput('Autoplay (fuerza mute)', item.autoplay, (v) => (item.autoplay = v)),
+          toggleInput('Silenciado (muted)', item.muted, (v) => (item.muted = v)),
+          toggleInput('Loop', item.loop, (v) => (item.loop = v)),
+          toggleInput('Mostrar controles', item.controls !== false, (v) => (item.controls = v)),
+        );
+        container.append(
+          flags,
+          textInput('Caption / pie', item.caption ?? '', (v) => (item.caption = v), { type: 'textarea' }),
+        );
+      }
+
+      // ─── Reusable Media Library Renderer (Tab + Picker Modal) ───────────────
+      function renderMediaLibrary(host, filterState, onPick) {
+        host.innerHTML = '';
+
+        // Top controls: Folder creator + Upload
+        const bar = el('div', 'flex flex-wrap items-center gap-2 shrink-0');
+        const folderInput = el(
+          'input',
+          'flex-1 min-w-[140px] rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          { type: 'text', placeholder: 'Nueva carpeta (ej. menu/postres)' },
+        );
+        const mkBtn = el(
+          'button',
+          'rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer shrink-0',
+          { type: 'button' },
+        );
+        mkBtn.textContent = '+ Carpeta';
+        mkBtn.addEventListener('click', async () => {
+          const folder = folderInput.value.trim();
+          if (!folder) return;
+          const res = await fetch('/__dev-studio/mkdir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showToast(data.error || 'No se pudo crear la carpeta.', 'error');
+            return;
+          }
+          state.folders = data.folders;
+          filterState.folder = data.folder;
+          filterState.uploadFolder = data.folder;
+          folderInput.value = '';
+          showToast(`Carpeta creada: /images/${data.folder}`);
+          renderMediaLibrary(host, filterState, onPick);
+        });
+
+        const uploadLabel = el(
+          'label',
+          'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 shrink-0',
+        );
+        uploadLabel.textContent = 'Subir archivo(s)';
+        const uploadInput = el('input', 'hidden', {
+          type: 'file',
+          multiple: 'multiple',
+          accept: '.webp,.png,.jpg,.jpeg,.svg,.avif,.webm,.mp4',
+        });
+        uploadInput.addEventListener('change', async () => {
+          const files = Array.from(uploadInput.files || []);
+          if (!files.length) return;
+          const targetFolder = filterState.folder === 'ALL' ? filterState.uploadFolder : filterState.folder === '/' ? '' : filterState.folder;
+          let lastUrl = null;
+          for (const file of files) {
+            const dataBase64 = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            });
+            const res = await fetch('/__dev-studio/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ filename: file.name, folder: targetFolder, dataBase64 }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              showToast(data.error || `Error subiendo ${file.name}`, 'error');
+              continue;
+            }
+            state.assets = data.assets;
+            state.folders = data.folders;
+            lastUrl = data.url;
+          }
+          uploadInput.value = '';
+          if (lastUrl) {
+            showToast(`Subido en ${targetFolder ? `/images/${targetFolder}` : '/images'}`);
+            if (onPick && files.length === 1) {
+              onPick(lastUrl);
+              return;
+            }
+          }
+          renderMediaLibrary(host, filterState, onPick);
+        });
+        uploadLabel.appendChild(uploadInput);
+        bar.append(folderInput, mkBtn, uploadLabel);
+        host.appendChild(bar);
+
+        // Search + type filter
+        const filters = el('div', 'flex items-center gap-2 shrink-0');
+        const search = el(
+          'input',
+          'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          { type: 'search', placeholder: 'Buscar por nombre o ruta…' },
+        );
+        search.value = filterState.query;
+        search.addEventListener('input', () => {
+          filterState.query = search.value;
+          paintGrid();
+        });
+        const kindSel = el(
+          'select',
+          'rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none',
+        );
+        [
+          { v: 'all', l: 'Todos' },
+          { v: 'image', l: 'Imágenes' },
+          { v: 'video', l: 'Videos' },
+        ].forEach(({ v, l }) => {
+          const o = el('option', '', { value: v });
+          o.textContent = l;
+          if (filterState.kind === v) o.selected = true;
+          kindSel.appendChild(o);
+        });
+        kindSel.addEventListener('change', () => {
+          filterState.kind = kindSel.value;
+          paintGrid();
+        });
+        filters.append(search, kindSel);
+        host.appendChild(filters);
+
+        // Folder chips
+        const chips = el('div', 'flex flex-wrap gap-1.5 shrink-0');
+        const allFolders = ['ALL', '/', ...state.folders];
+        allFolders.forEach((f) => {
+          const active = filterState.folder === f;
+          const chip = el(
+            'button',
+            'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ' +
+              (active
+                ? 'border-amber-500 bg-amber-500/20 text-amber-300'
+                : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500'),
+            { type: 'button' },
+          );
+          chip.textContent = f === 'ALL' ? 'Todas' : f === '/' ? '/ (raíz)' : f;
+          chip.addEventListener('click', () => {
+            filterState.folder = f;
+            if (f !== 'ALL' && f !== '/') filterState.uploadFolder = f;
+            renderMediaLibrary(host, filterState, onPick);
+          });
+          chips.appendChild(chip);
+        });
+        host.appendChild(chips);
+
+        const gridWrap = el('div', 'grid flex-1 min-h-0 overflow-y-auto gap-2.5 content-start ' + (onPick ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4' : 'grid-cols-2'));
+        host.appendChild(gridWrap);
+
+        function paintGrid() {
+          gridWrap.innerHTML = '';
+          const q = filterState.query.trim().toLowerCase();
+          const filtered = state.assets.filter((a) => {
+            if (filterState.folder === '/' && a.folder !== '') return false;
+            if (filterState.folder !== 'ALL' && filterState.folder !== '/' && a.folder !== filterState.folder) return false;
+            if (filterState.kind !== 'all' && a.kind !== filterState.kind) return false;
+            if (q && !a.url.toLowerCase().includes(q) && !a.name.toLowerCase().includes(q)) return false;
+            return true;
+          });
+
+          if (!filtered.length) {
+            const empty = el('p', 'col-span-full py-10 text-center text-xs text-zinc-500');
+            empty.textContent = 'No hay archivos en esta carpeta con ese filtro.';
+            gridWrap.appendChild(empty);
+            return;
+          }
+
+          filtered.forEach((asset) => {
+            const tile = el('div', 'flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 hover:border-amber-500/60 transition-colors');
+            const preview = el(
+              onPick ? 'button' : 'div',
+              'relative flex h-24 w-full items-center justify-center bg-zinc-900/70 p-1.5 ' + (onPick ? 'cursor-pointer' : ''),
+              onPick ? { type: 'button' } : {},
+            );
+            if (asset.kind === 'video') {
+              const tag = el('span', 'rounded bg-amber-500/20 px-2 py-1 text-[10px] font-bold text-amber-300');
+              tag.textContent = 'VIDEO';
+              preview.appendChild(tag);
+            } else {
+              preview.appendChild(el('img', 'max-h-full max-w-full object-contain', { src: asset.url, alt: asset.name, loading: 'lazy' }));
+            }
+            if (onPick) {
+              preview.addEventListener('click', () => onPick(asset.url));
+            }
+            tile.appendChild(preview);
+
+            const meta = el('div', 'p-2 border-t border-zinc-800/80 space-y-1.5');
+            const name = el('div', 'truncate text-[11px] font-medium text-zinc-200', { title: asset.url });
+            name.textContent = asset.name;
+            const sub = el('div', 'truncate text-[10px] text-zinc-500');
+            sub.textContent = asset.folder || '/';
+            meta.append(name, sub);
+
+            const btns = el('div', 'flex items-center gap-1');
+            if (onPick) {
+              const useBtn = el('button', 'flex-1 rounded bg-amber-500/15 border border-amber-500/30 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer', { type: 'button' });
+              useBtn.textContent = 'Usar';
+              useBtn.addEventListener('click', () => onPick(asset.url));
+              btns.appendChild(useBtn);
+            } else {
+              const copyBtn = el('button', 'flex-1 rounded bg-zinc-800 border border-zinc-700 py-0.5 text-[10px] text-zinc-200 hover:bg-zinc-700 cursor-pointer', { type: 'button' });
+              copyBtn.textContent = 'Copiar ruta';
+              copyBtn.addEventListener('click', async () => {
+                await navigator.clipboard.writeText(asset.url);
+                showToast(`Copiado: ${asset.url}`);
+              });
+              const delBtn = el('button', 'rounded bg-red-950/60 border border-red-500/30 px-2 py-0.5 text-[10px] text-red-300 hover:bg-red-900/60 cursor-pointer', { type: 'button' });
+              delBtn.textContent = 'Borrar';
+              let armed = false;
+              delBtn.addEventListener('click', async () => {
+                if (!armed) {
+                  armed = true;
+                  delBtn.textContent = '¿Seguro?';
+                  setTimeout(() => {
+                    armed = false;
+                    delBtn.textContent = 'Borrar';
+                  }, 3000);
+                  return;
+                }
+                const res = await fetch('/__dev-studio/delete-asset', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ url: asset.url }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                  showToast(data.error || 'No se pudo borrar.', 'error');
+                  return;
+                }
+                state.assets = data.assets;
+                state.folders = data.folders;
+                showToast(`Eliminado: ${asset.name}`);
+                updateStatus();
+                paintGrid();
+              });
+              btns.append(copyBtn, delBtn);
+            }
+            meta.appendChild(btns);
+            tile.appendChild(meta);
+            gridWrap.appendChild(tile);
+          });
+        }
+
+        paintGrid();
+      }
+
+      function openAssetModal({ folder = 'uploads', kind = 'all' }, onSelect) {
+        state.modalFilter.folder = folder && state.folders.includes(folder) ? folder : 'ALL';
+        state.modalFilter.uploadFolder = folder || 'uploads';
+        state.modalFilter.kind = kind;
+        state.modalFilter.query = '';
+        state.assetCallback = onSelect;
+        renderMediaLibrary(assetModalBody, state.modalFilter, (url) => {
+          assetModal.classList.add('hidden');
+          if (state.assetCallback) state.assetCallback(url);
+        });
+        assetModal.classList.remove('hidden');
+      }
+
+      // ─── Tab 1: Tema & Menú (theme.json) ────────────────────────────────────
+      function ensureBlockConfig(data, blockId) {
+        if (!data.blocks) data.blocks = {};
+        const current = data.blocks[blockId];
+        if (!current || Array.isArray(current)) {
+          data.blocks[blockId] = {
+            preset: blockId === 'block-7' ? 'split-extra' : 'full',
+            cols_mobile: 2,
+            cols_desktop: blockId === 'block-7' ? 1 : 4,
+            gap: 'md',
+            decorations: Array.isArray(current) ? current : [],
+          };
+        }
+        if (!Array.isArray(data.blocks[blockId].decorations)) {
+          data.blocks[blockId].decorations = [];
+        }
+        return data.blocks[blockId];
+      }
+
+      function renderThemeEditor() {
+        const data = state.theme.data;
+        if (!data.header) data.header = { layout: { logo_position: 'left', show_name: true }, actions: [] };
+        if (!Array.isArray(data.header.actions)) data.header.actions = [];
+        if (!data.menu) data.menu = { default_layout: { preset: 'full', cols_mobile: 2, cols_desktop: 4, gap: 'md' } };
+
+        // Sub-tab switcher
+        const subTabs = el('div', 'grid grid-cols-3 gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-[11px] font-medium');
+        [
+          { id: 'blocks', label: 'Bloques (1–7)' },
+          { id: 'offers', label: 'Promos & Combos' },
+          { id: 'general', label: 'Fondos & Header' },
+        ].forEach((st) => {
+          const active = state.themeSubTab === st.id;
+          const b = el(
+            'button',
+            'rounded-md py-1.5 transition-colors cursor-pointer ' +
+              (active ? 'bg-zinc-800 text-amber-300' : 'text-zinc-400 hover:text-zinc-200'),
+            { type: 'button' },
+          );
+          b.textContent = st.label;
+          b.addEventListener('click', () => {
+            state.themeSubTab = st.id;
+            renderActiveEditor();
+          });
+          subTabs.appendChild(b);
+        });
+        editorBody.appendChild(subTabs);
+
+        if (state.themeSubTab === 'offers') {
+          const ensureOffer = (key) => {
+            if (!data.offers) data.offers = {};
+            if (!data.offers[key]) data.offers[key] = {};
+            return data.offers[key];
+          };
+          const ensureCards = () => {
+            if (!data.cards) data.cards = {};
+            return data.cards;
+          };
+
+          const buildOfferCard = ({
+            key,
+            heading,
+            subtitle,
+            cardKey,
+            cardOptions,
+            defaultTitle,
+            defaultDesc,
+            defaultDesktopCols,
+          }) => {
+            const current = data.offers?.[key] ?? {};
+            const layout = current.layout ?? 'slider';
+            const { box } = card(heading, subtitle);
+
+            box.append(
+              toggleInput('Mostrar sección en /menu', current.enabled !== false, (v) => {
+                ensureOffer(key).enabled = v;
+              }),
+              selectInput(
+                'Diseño de tarjeta',
+                data.cards?.[cardKey] ?? cardOptions[0]?.value ?? '',
+                cardOptions,
+                (v) => {
+                  ensureCards()[cardKey] = v;
+                },
+              ),
+              textInput('Título', current.title ?? '', (v) => {
+                const o = ensureOffer(key);
+                if (v.trim() === '') delete o.title;
+                else o.title = v;
+              }, { placeholder: defaultTitle }),
+              textInput('Descripción', current.description ?? '', (v) => {
+                const o = ensureOffer(key);
+                if (v.trim() === '') delete o.description;
+                else o.description = v;
+              }, { placeholder: defaultDesc }),
+              selectInput(
+                'Presentación',
+                layout,
+                [
+                  { value: 'slider', label: 'Carrusel horizontal (slider)' },
+                  { value: 'grid', label: 'Grilla responsiva (grid)' },
+                ],
+                (v) => {
+                  ensureOffer(key).layout = v;
+                  renderActiveEditor();
+                },
+              ),
+            );
+
+            if (layout === 'slider') {
+              box.appendChild(
+                toggleInput('Mostrar flechas de navegación', current.show_arrows !== false, (v) => {
+                  ensureOffer(key).show_arrows = v;
+                }),
+              );
+            } else {
+              const g = el('div', 'grid grid-cols-2 gap-2.5 border-t border-zinc-800 pt-2.5');
+              g.append(
+                selectInput(
+                  'Columnas mobile',
+                  current.cols_mobile ?? 1,
+                  [
+                    { value: 1, label: '1 columna' },
+                    { value: 2, label: '2 columnas' },
+                  ],
+                  (v) => {
+                    ensureOffer(key).cols_mobile = v;
+                  },
+                  { numeric: true },
+                ),
+                selectInput(
+                  'Columnas desktop',
+                  current.cols_desktop ?? defaultDesktopCols,
+                  [1, 2, 3, 4].map((n) => ({ value: n, label: `${n} columna${n > 1 ? 's' : ''}` })),
+                  (v) => {
+                    ensureOffer(key).cols_desktop = v;
+                  },
+                  { numeric: true },
+                ),
+              );
+              box.append(
+                g,
+                selectInput('Espaciado (gap)', current.gap ?? 'md', GAP_OPTIONS, (v) => {
+                  ensureOffer(key).gap = v;
+                }),
+              );
+            }
+            return box;
+          };
+
+          const promoOpts = (state.cardCatalog.promotion || []).map((k) => ({ value: k, label: k }));
+          const comboOpts = (state.cardCatalog.combo || []).map((k) => ({ value: k, label: k }));
+
+          editorBody.append(
+            buildOfferCard({
+              key: 'promotions',
+              heading: 'Bloque de Promociones',
+              subtitle: 'Solo presentación en /menu (los datos vienen de la API)',
+              cardKey: 'promotion',
+              cardOptions: promoOpts,
+              defaultTitle: 'Promociones',
+              defaultDesc: 'Aprovecha nuestras ofertas especiales',
+              defaultDesktopCols: 2,
+            }),
+            buildOfferCard({
+              key: 'combos',
+              heading: 'Bloque de Combos',
+              subtitle: 'Solo presentación en /menu (los datos vienen de la API)',
+              cardKey: 'combo',
+              cardOptions: comboOpts,
+              defaultTitle: 'Combos',
+              defaultDesc: 'Combos especiales para compartir',
+              defaultDesktopCols: 3,
+            }),
+          );
+          return;
+        }
+
+        if (state.themeSubTab === 'general') {
+          const { box: pageBox } = card('Fondos y marca');
+          pageBox.append(
+            assetInput('Fondo del menú', data.page.background, (v) => (data.page.background = v || ''), { folder: '', kind: 'image' }),
+            assetInput('Fondo del header', data.page.header_bg, (v) => (data.page.header_bg = v), { nullable: true, folder: '', kind: 'image' }),
+            assetInput('Fondo del footer', data.page.footer_bg, (v) => (data.page.footer_bg = v), { nullable: true, folder: '', kind: 'image' }),
+            assetInput('Logo', data.brand.logo_url, (v) => (data.brand.logo_url = v), { nullable: true, folder: '', kind: 'image' }),
+          );
+          editorBody.appendChild(pageBox);
+
+          const { box: headerBox, head: hHead } = card('Header y acciones');
+          const hRow = el('div', 'grid grid-cols-2 gap-2 items-end');
+          hRow.append(
+            selectInput(
+              'Posición del logo',
+              data.header.layout.logo_position,
+              [
+                { value: 'left', label: 'Izquierda' },
+                { value: 'center', label: 'Centro' },
+              ],
+              (v) => (data.header.layout.logo_position = v),
+            ),
+            toggleInput('Mostrar nombre', data.header.layout.show_name, (v) => (data.header.layout.show_name = v)),
+          );
+          headerBox.appendChild(hRow);
+
+          const addActionWrap = el('div', 'flex gap-1');
+          ['link', 'whatsapp', 'share'].forEach((t) => {
+            addActionWrap.appendChild(
+              smallAddBtn(`+ ${t}`, () => {
+                if (t === 'share') data.header.actions.push({ type: 'share' });
+                else if (t === 'whatsapp') data.header.actions.push({ type: 'whatsapp', label: 'WhatsApp', title: 'Pedir por WhatsApp' });
+                else data.header.actions.push({ type: 'link', href: '/galeria', label: 'Galería', title: 'Ver galería', icon: 'images' });
+                markDirty();
+                renderActiveEditor();
+              }),
+            );
+          });
+          hHead.appendChild(addActionWrap);
+
+          data.header.actions.forEach((act, idx) => {
+            const row = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/70 p-2.5 space-y-2');
+            const top = el('div', 'flex items-center justify-between');
+            const tag = el('span', 'text-[11px] font-semibold text-amber-300');
+            tag.textContent = `${act.type} ${act.label ? '· ' + act.label : ''}`;
+            const btns = el('div', 'flex gap-1');
+            btns.append(
+              iconBtn('↑', 'Subir', idx === 0, () => {
+                [data.header.actions[idx - 1], data.header.actions[idx]] = [data.header.actions[idx], data.header.actions[idx - 1]];
+                markDirty();
+                renderActiveEditor();
+              }),
+              iconBtn('↓', 'Bajar', idx === data.header.actions.length - 1, () => {
+                [data.header.actions[idx + 1], data.header.actions[idx]] = [data.header.actions[idx], data.header.actions[idx + 1]];
+                markDirty();
+                renderActiveEditor();
+              }),
+              iconBtn('×', 'Quitar', false, () => {
+                data.header.actions.splice(idx, 1);
+                markDirty();
+                renderActiveEditor();
+              }, true),
+            );
+            top.append(tag, btns);
+            row.appendChild(top);
+            if (act.type === 'link') {
+              const g = el('div', 'grid grid-cols-2 gap-2');
+              g.append(
+                textInput('Texto', act.label, (v) => (act.label = v)),
+                textInput('Ruta (href)', act.href, (v) => (act.href = v)),
+                textInput('Tooltip (title)', act.title ?? '', (v) => (act.title = v)),
+                selectInput('Icono', act.icon, HEADER_ICON_OPTIONS, (v) => (act.icon = v)),
+              );
+              row.appendChild(g);
+            } else if (act.type === 'whatsapp') {
+              const g = el('div', 'grid grid-cols-2 gap-2');
+              g.append(
+                textInput('Texto', act.label, (v) => (act.label = v)),
+                textInput('Tooltip (title)', act.title ?? '', (v) => (act.title = v)),
+              );
+              row.appendChild(g);
+            }
+            headerBox.appendChild(row);
+          });
+          editorBody.appendChild(headerBox);
+
+          const { box: shareBox } = card('Textos de compartir');
+          shareBox.append(
+            textInput('Título', data.share.title, (v) => (data.share.title = v)),
+            textInput('Mensaje', data.share.text, (v) => (data.share.text = v)),
+            textInput('Texto del botón', data.share.label, (v) => (data.share.label = v)),
+            textInput('Tooltip del botón', data.share.button_title, (v) => (data.share.button_title = v)),
+          );
+          editorBody.appendChild(shareBox);
+
+          // Global card designs (combos, promotions, default product states)
+          if (!data.cards) data.cards = {};
+          if (!data.cards.default_product) data.cards.default_product = {};
+          const { box: cardsBox } = card(
+            'Diseño de tarjetas globales',
+            'Se elige localmente desde registry.ts (no desde la API)',
+          );
+          const comboOpts = (state.cardCatalog.combo || []).map((k) => ({ value: k, label: k }));
+          const promoOpts = (state.cardCatalog.promotion || []).map((k) => ({ value: k, label: k }));
+          const prodOpts = [
+            { value: '', label: 'Por defecto del motor' },
+            ...(state.cardCatalog.product || []).map((k) => ({ value: k, label: k })),
+          ];
+          const stateLabels = {
+            'flat-with-image': 'Precio fijo con foto',
+            'flat-no-image': 'Precio fijo sin foto',
+            'range-with-image': 'Por tamaños con foto',
+            'range-no-image': 'Por tamaños sin foto',
+          };
+          cardsBox.append(
+            selectInput('Tarjeta de Combos', data.cards.combo ?? comboOpts[0]?.value ?? '', comboOpts, (v) => (data.cards.combo = v)),
+            selectInput('Tarjeta de Promociones', data.cards.promotion ?? promoOpts[0]?.value ?? '', promoOpts, (v) => (data.cards.promotion = v)),
+          );
+          const prodGrid = el('div', 'grid grid-cols-1 gap-2 border-t border-zinc-800 pt-2');
+          (state.cardCatalog.productStates || []).forEach((stKey) => {
+            prodGrid.appendChild(
+              selectInput(
+                stateLabels[stKey] || stKey,
+                data.cards.default_product[stKey] ?? '',
+                prodOpts,
+                (v) => {
+                  if (v === undefined) delete data.cards.default_product[stKey];
+                  else data.cards.default_product[stKey] = v;
+                },
+                { emptyAsUndefined: true },
+              ),
+            );
+          });
+          cardsBox.appendChild(prodGrid);
+          editorBody.appendChild(cardsBox);
+          return;
+        }
+
+        // Fixed 7-block selector pills
+        const pillBar = el('div', 'grid grid-cols-7 gap-1');
+        const catMap = Object.fromEntries(state.menuBlocks.map((b) => [b.id, b.categories.join(', ')]));
+        FIXED_BLOCKS.forEach((blockId, i) => {
+          const active = state.selectedBlock === blockId;
+          const b = el(
+            'button',
+            'rounded-lg border py-2 text-xs font-semibold transition-colors cursor-pointer ' +
+              (active
+                ? 'border-amber-500 bg-amber-500/20 text-amber-300'
+                : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100 hover:border-zinc-600'),
+            { type: 'button', title: catMap[blockId] || 'Sin categorías asignadas' },
+          );
+          b.textContent = `B${i + 1}`;
+          b.addEventListener('click', () => {
+            state.selectedBlock = blockId;
+            renderActiveEditor();
+          });
+          pillBar.appendChild(b);
+        });
+        editorBody.appendChild(pillBar);
+
+        const blockId = state.selectedBlock;
+        const cfg = ensureBlockConfig(data, blockId);
+        const { box: bBox } = card(
+          `Bloque fijo: ${blockId}`,
+          catMap[blockId] ? `Categorías en menu.json: ${catMap[blockId]}` : 'Sin categorías asignadas actualmente en menu.json',
+        );
+
+        const grid = el('div', 'grid grid-cols-2 gap-2.5');
+        grid.append(
+          selectInput('Preset de layout', cfg.preset ?? 'full', PRESET_OPTIONS, (v) => (cfg.preset = v)),
+          selectInput('Espaciado (gap)', cfg.gap ?? 'md', GAP_OPTIONS, (v) => (cfg.gap = v)),
+          selectInput(
+            'Columnas mobile',
+            cfg.cols_mobile ?? 2,
+            [
+              { value: 1, label: '1 columna' },
+              { value: 2, label: '2 columnas' },
+            ],
+            (v) => (cfg.cols_mobile = v),
+            { numeric: true },
+          ),
+          selectInput(
+            'Columnas desktop',
+            cfg.cols_desktop ?? 4,
+            [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n} columna${n > 1 ? 's' : ''}` })),
+            (v) => (cfg.cols_desktop = v),
+            { numeric: true },
+          ),
+        );
+        bBox.appendChild(grid);
+        editorBody.appendChild(bBox);
+
+        // Per-block product card overrides
+        if (!data.cards) data.cards = {};
+        if (!data.cards.blocks) data.cards.blocks = {};
+        const blockProdOpts = [
+          { value: '', label: 'Usar diseño global' },
+          ...(state.cardCatalog.product || []).map((k) => ({ value: k, label: k })),
+        ];
+        const blockStateLabels = {
+          'flat-with-image': 'Precio fijo con foto',
+          'flat-no-image': 'Precio fijo sin foto',
+          'range-with-image': 'Por tamaños con foto',
+          'range-no-image': 'Por tamaños sin foto',
+        };
+        const { box: bCardsBox } = card(`Tarjetas de ${blockId}`, 'Opcional: sobrescribe el diseño global sólo para este bloque');
+        const bCardsGrid = el('div', 'grid grid-cols-2 gap-2');
+        (state.cardCatalog.productStates || []).forEach((stKey) => {
+          const currentVal = data.cards.blocks[blockId]?.[stKey] ?? '';
+          bCardsGrid.appendChild(
+            selectInput(
+              blockStateLabels[stKey] || stKey,
+              currentVal,
+              blockProdOpts,
+              (v) => {
+                if (v === undefined) {
+                  if (data.cards.blocks[blockId]) {
+                    delete data.cards.blocks[blockId][stKey];
+                    if (Object.keys(data.cards.blocks[blockId]).length === 0) {
+                      delete data.cards.blocks[blockId];
+                    }
+                  }
+                } else {
+                  if (!data.cards.blocks[blockId]) data.cards.blocks[blockId] = {};
+                  data.cards.blocks[blockId][stKey] = v;
+                }
+              },
+              { emptyAsUndefined: true },
+            ),
+          );
+        });
+        bCardsBox.appendChild(bCardsGrid);
+        editorBody.appendChild(bCardsBox);
+
+        // Decorations section
+        const { box: decBox, head: decHead } = card(`Decoraciones de ${blockId}`, 'Imagen suelta, grupo de capas o carril vertical');
+        const addBtns = el('div', 'flex gap-1 flex-wrap justify-end');
+        addBtns.append(
+          smallAddBtn('+ Imagen', () => {
+            cfg.decorations.push({
+              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+              type: 'image',
+              src: '/images/decorators/',
+              alt: '',
+              anchor: 'top',
+              offset_x: -60,
+              offset_y: 0,
+              width: 300,
+              animation: 'parallax',
+            });
+            markDirty();
+            renderActiveEditor();
+          }),
+          smallAddBtn('+ Grupo', () => {
+            cfg.decorations.push({
+              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+              type: 'group',
+              images: [
+                {
+                  src: '/images/decorators/',
+                  alt: '',
+                  anchor: 'top',
+                  offset_x: -60,
+                  offset_y: 40,
+                  width: 300,
+                },
+              ],
+            });
+            markDirty();
+            renderActiveEditor();
+          }),
+          smallAddBtn('+ Rail', () => {
+            cfg.decorations.push({
+              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+              type: 'rail',
+              items: [],
+            });
+            markDirty();
+            renderActiveEditor();
+          }),
+        );
+        decHead.appendChild(addBtns);
+
+        if (!cfg.decorations.length) {
+          const empty = el('p', 'text-xs text-zinc-500 italic');
+          empty.textContent = 'Este bloque no tiene decoraciones configuradas.';
+          decBox.appendChild(empty);
+        }
+
+        cfg.decorations.forEach((dec, dIdx) => {
+          const decKey = `${blockId}:${dIdx}`;
+          const isSelectedCard =
+            state.selectedDecorKey === decKey ||
+            (dec.type === 'group' && state.selectedDecorKey?.startsWith(`${decKey}:`));
+          const ringClass = isSelectedCard
+            ? state.viewportMode === 'mobile'
+              ? ' ring-2 ring-cyan-400/80'
+              : ' ring-2 ring-amber-500/80'
+            : '';
+          const dCard = el(
+            'div',
+            `rounded-lg border border-zinc-800 bg-zinc-900/70 p-3 space-y-2.5${ringClass}`,
+            { 'data-studio-card': decKey },
+          );
+          const top = el('div', 'flex items-center justify-between cursor-pointer');
+          top.addEventListener('click', () => {
+            if (dec.type === 'image') {
+              state.selectedDecorKey = decKey;
+            } else if (dec.type === 'group' && dec.images.length > 0) {
+              state.selectedDecorKey = `${decKey}:0`;
+            }
+            canvas.scrollToDecor(blockId, dIdx);
+            canvas.updateHud();
+            renderActiveEditor();
+          });
+          const lbl = el('span', 'text-xs font-semibold text-amber-300');
+          lbl.textContent =
+            dec.type === 'image' ? 'Imagen decorativa' : dec.type === 'group' ? `Grupo (${dec.images.length} capas)` : `Carril vertical (${dec.items.length} imgs)`;
+          top.append(
+            lbl,
+            iconBtn('×', 'Quitar decoración', false, () => {
+              cfg.decorations.splice(dIdx, 1);
+              if (state.selectedDecorKey?.startsWith(decKey)) state.selectedDecorKey = null;
+              markDirty();
+              renderActiveEditor();
+            }, true),
+          );
+          dCard.appendChild(top);
+          dCard.appendChild(selectInput('Ubicación (slot)', dec.slot, SLOT_OPTIONS, (v) => (dec.slot = v)));
+
+          const visRow = el('div', 'grid grid-cols-2 gap-2 rounded-lg border border-zinc-800/80 bg-zinc-950/60 px-2.5 py-2');
+          visRow.append(
+            toggleInput(
+              'Visible en Desktop',
+              dec.show_desktop !== false,
+              (v) => {
+                dec.show_desktop = v;
+                canvas.applyDecorationVisibility(blockId, dIdx);
+              },
+              { liveOnly: true },
+            ),
+            toggleInput(
+              'Visible en Mobile',
+              dec.show_mobile === true,
+              (v) => {
+                dec.show_mobile = v;
+                canvas.applyDecorationVisibility(blockId, dIdx);
+                renderActiveEditor();
+              },
+              { liveOnly: true },
+            ),
+          );
+          dCard.appendChild(visRow);
+
+          if (state.viewportMode === 'mobile' && dec.show_mobile !== true) {
+            const notice = el('div', 'flex items-center justify-between gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/40 px-2.5 py-1.5 text-[11px] text-cyan-200');
+            const msg = el('span');
+            msg.textContent = 'Oculto en Mobile (<768px)';
+            const enableBtn = el(
+              'button',
+              'shrink-0 rounded bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer',
+              { type: 'button' },
+            );
+            enableBtn.textContent = 'Activar en Mobile';
+            enableBtn.addEventListener('click', () => {
+              dec.show_mobile = true;
+              canvas.applyDecorationVisibility(blockId, dIdx);
+              markDirty(state.activeTab, { liveOnly: true });
+              renderActiveEditor();
+            });
+            notice.append(msg, enableBtn);
+            dCard.appendChild(notice);
+          }
+
+          const appendResponsivePos = (host, target, bindDecorKey) => {
+            const mode = state.viewportMode;
+            const vpBar = el('div', 'grid grid-cols-2 gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-[11px] font-medium');
+            ['desktop', 'mobile'].forEach((vp) => {
+              const active = mode === vp;
+              const btn = el(
+                'button',
+                'rounded py-1 transition-colors cursor-pointer ' +
+                  (active
+                    ? vp === 'mobile'
+                      ? 'bg-cyan-500/20 text-cyan-300'
+                      : 'bg-zinc-800 text-amber-300'
+                    : 'text-zinc-400 hover:text-zinc-200'),
+                { type: 'button' },
+              );
+              btn.textContent = vp === 'desktop' ? 'Posición Desktop' : 'Posición Mobile';
+              btn.addEventListener('click', () => {
+                setViewport(vp === 'mobile' ? '390px' : state.viewportWidth === '768px' ? '768px' : '100%', vp);
+              });
+              vpBar.appendChild(btn);
+            });
+            host.appendChild(vpBar);
+
+            const pillRow = el('div', 'flex items-center justify-between gap-2');
+            const pill = el(
+              'span',
+              'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ' +
+                (mode === 'mobile'
+                  ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
+                  : 'border-amber-500/40 bg-amber-500/10 text-amber-300'),
+            );
+            pill.textContent = mode === 'mobile' ? 'Editando Mobile (<768px)' : 'Editando Desktop (≥768px)';
+
+            const otherMode = mode === 'mobile' ? 'desktop' : 'mobile';
+            const copyBtn = el(
+              'button',
+              'rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer',
+              { type: 'button' },
+            );
+            copyBtn.textContent = mode === 'mobile' ? 'Copiar de Desktop' : 'Copiar de Mobile';
+            copyBtn.addEventListener('click', () => {
+              const source =
+                otherMode === 'desktop'
+                  ? target.desktop ?? {
+                      anchor: target.anchor ?? 'top',
+                      offset_x: target.offset_x ?? -60,
+                      offset_y: target.offset_y ?? 0,
+                      width: target.width ?? 320,
+                    }
+                  : target.mobile;
+              if (!source) {
+                showToast(`No hay posición guardada en ${otherMode}`, 'error');
+                return;
+              }
+              const dest = ensureEditablePos(target, mode);
+              dest.anchor = source.anchor ?? dest.anchor ?? 'top';
+              dest.offset_x = source.offset_x ?? 0;
+              dest.offset_y = source.offset_y ?? 0;
+              dest.width = source.width ?? 240;
+              canvas.applyDecorationStyle(bindDecorKey);
+              markDirty(state.activeTab, { liveOnly: true });
+              renderActiveEditor();
+              showToast(`Copiado de ${otherMode === 'desktop' ? 'Desktop' : 'Mobile'}`);
+            });
+            pillRow.append(pill, copyBtn);
+            host.appendChild(pillRow);
+
+            const pos = ensureEditablePos(target, mode);
+            host.append(
+              selectInput(
+                `Anclaje (${mode})`,
+                pos.anchor ?? 'top',
+                ANCHOR_OPTIONS,
+                (v) => {
+                  pos.anchor = v;
+                  canvas.applyDecorationStyle(bindDecorKey);
+                },
+                { liveOnly: true },
+              ),
+              rangeInput(
+                `Offset X (${mode})`,
+                pos.offset_x ?? 0,
+                -400,
+                400,
+                1,
+                (v) => {
+                  pos.offset_x = v;
+                  canvas.applyDecorationStyle(bindDecorKey);
+                },
+                { bindKey: `${bindDecorKey}:${mode}:offset_x`, liveOnly: true },
+              ),
+              rangeInput(
+                `Offset Y (${mode})`,
+                pos.offset_y ?? 0,
+                -300,
+                500,
+                1,
+                (v) => {
+                  pos.offset_y = v;
+                  canvas.applyDecorationStyle(bindDecorKey);
+                },
+                { bindKey: `${bindDecorKey}:${mode}:offset_y`, liveOnly: true },
+              ),
+              rangeInput(
+                `Ancho (${mode})`,
+                pos.width ?? 300,
+                40,
+                800,
+                1,
+                (v) => {
+                  pos.width = v;
+                  canvas.applyDecorationStyle(bindDecorKey);
+                },
+                { bindKey: `${bindDecorKey}:${mode}:width`, liveOnly: true },
+              ),
+            );
+          };
+
+          if (dec.type === 'image') {
+            dCard.append(
+              assetInput('Imagen', dec.src, (v) => (dec.src = v || ''), { folder: 'decorators', kind: 'image' }),
+              textInput('Texto alt', dec.alt ?? '', (v) => (dec.alt = v)),
+              selectInput('Animación', dec.animation ?? '', ANIMATION_OPTIONS, (v) => {
+                if (v === undefined) delete dec.animation;
+                else dec.animation = v;
+              }, { emptyAsUndefined: true }),
+            );
+            appendResponsivePos(dCard, dec, decKey);
+          } else if (dec.type === 'group') {
+            const addLayer = smallAddBtn('+ Agregar capa', () => {
+              dec.images.push({
+                src: '/images/decorators/',
+                alt: '',
+                desktop: { anchor: 'bottom', offset_x: -60, offset_y: 40, width: 300 },
+                mobile: { anchor: 'top', offset_x: 0, offset_y: 0, width: 160 },
+              });
+              markDirty();
+              renderActiveEditor();
+            });
+            dCard.appendChild(addLayer);
+
+            dec.images.forEach((img, lIdx) => {
+              const layerKey = `${blockId}:${dIdx}:${lIdx}`;
+              const layerRing =
+                state.selectedDecorKey === layerKey
+                  ? state.viewportMode === 'mobile'
+                    ? ' ring-1 ring-cyan-400'
+                    : ' ring-1 ring-amber-400'
+                  : '';
+              const lBox = el(
+                'div',
+                `rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 space-y-2${layerRing}`,
+                { 'data-studio-card': layerKey },
+              );
+              const lTop = el('div', 'flex items-center justify-between cursor-pointer');
+              lTop.addEventListener('click', () => {
+                state.selectedDecorKey = layerKey;
+                canvas.scrollToDecor(blockId, dIdx);
+                canvas.updateHud();
+                renderActiveEditor();
+              });
+              const lTitle = el('span', 'text-[11px] font-semibold text-zinc-300');
+              lTitle.textContent = `Capa #${lIdx + 1}`;
+              lTop.append(
+                lTitle,
+                iconBtn('×', 'Quitar capa', false, () => {
+                  dec.images.splice(lIdx, 1);
+                  if (state.selectedDecorKey === layerKey) state.selectedDecorKey = null;
+                  markDirty();
+                  renderActiveEditor();
+                }, true),
+              );
+              lBox.append(
+                lTop,
+                assetInput('Imagen', img.src, (v) => (img.src = v || ''), { folder: 'decorators', kind: 'image' }),
+                textInput('Texto alt', img.alt ?? '', (v) => (img.alt = v)),
+                selectInput('Animación', img.animation ?? '', ANIMATION_OPTIONS, (v) => {
+                  if (v === undefined) delete img.animation;
+                  else img.animation = v;
+                }, { emptyAsUndefined: true }),
+              );
+              appendResponsivePos(lBox, img, layerKey);
+              dCard.appendChild(lBox);
+            });
+          } else if (dec.type === 'rail') {
+            if (!Array.isArray(dec.items)) dec.items = [];
+            dCard.appendChild(
+              smallAddBtn('+ Agregar imagen al carril', () => {
+                openAssetModal({ folder: 'decorators', kind: 'image' }, (url) => {
+                  dec.items.push(url);
+                  markDirty();
+                  renderActiveEditor();
+                });
+              }),
+            );
+            dec.items.forEach((url, rIdx) => {
+              const rRow = el('div', 'flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-1.5');
+              const img = el('img', 'h-8 w-8 rounded object-contain bg-zinc-900 shrink-0', { src: url, alt: '' });
+              const txt = el('span', 'flex-1 truncate text-[11px] text-zinc-300');
+              txt.textContent = url;
+              rRow.append(
+                img,
+                txt,
+                iconBtn('×', 'Quitar', false, () => {
+                  dec.items.splice(rIdx, 1);
+                  markDirty();
+                  renderActiveEditor();
+                }, true),
+              );
+              dCard.appendChild(rRow);
+            });
+          }
+
+          decBox.appendChild(dCard);
+        });
+
+        editorBody.appendChild(decBox);
+      }
+
+      // ─── Tab 2: Landing (landing.json) ──────────────────────────────────────
+      function createLandingBlock(type) {
+        const id = `${type}-${Date.now()}`;
+        switch (type) {
+          case 'hero':
+            return {
+              id,
+              type: 'hero',
+              enabled: true,
+              title: null,
+              tagline: null,
+              show_hours_badge: true,
+              cta_whatsapp: { enabled: true, label: 'Pedir por WhatsApp', href: 'whatsapp', message: 'Hola, quiero hacer un pedido' },
+              cta_menu: { enabled: true, label: 'Ver menú completo', href: '/menu' },
+            };
+          case 'promotions':
+            return { id, type: 'promotions', enabled: true, title: 'Promociones', badge: 'Ofertas', max_items: 4, see_all_label: 'Ver todas', see_all_href: '/menu' };
+          case 'recommended':
+            return { id, type: 'recommended', enabled: true, title: 'Recomendados', badge: 'Lo mejor', max_items: 10, see_all_label: 'Ver menú', see_all_href: '/menu' };
+          case 'media':
+            return { id, type: 'media', enabled: true, title: 'Destacados', badge: 'Novedades', items: [] };
+          case 'banner':
+            return { id, type: 'banner', enabled: true, layout: 'full', image_url: state.theme?.data?.brand?.logo_url || '/favicon.svg', alt: '', title: 'Banner', description: '', min_height: '280px' };
+          case 'flyer':
+            return { id, type: 'flyer', enabled: true, layout: 'full', image_url: state.theme?.data?.brand?.logo_url || '/favicon.svg', alt: '' };
+          case 'video':
+            return { id, type: 'video', enabled: true, layout: 'half', provider: 'tiktok', video_id: '', title: 'Video', caption: '' };
+          case 'nav-cards':
+            return { id, type: 'nav-cards', enabled: true, cards: [{ id: `card-${Date.now()}`, icon: 'utensils', title: 'Ver Menú', description: '', cta_label: 'Explorar', href: '/menu' }] };
+        }
+      }
+
+      function renderLandingEditor() {
+        const doc = state.landing;
+        if (!doc.meta) doc.meta = {};
+        if (!Array.isArray(doc.blocks)) doc.blocks = [];
+
+        const { box: metaBox } = card('Metadatos de Landing');
+        metaBox.append(
+          textInput('Título', doc.meta.title ?? '', (v) => (doc.meta.title = v)),
+          textInput('Tagline', doc.meta.tagline ?? '', (v) => (doc.meta.tagline = v), { type: 'textarea' }),
+        );
+        editorBody.appendChild(metaBox);
+
+        // Add block bar
+        const addBar = el('div', 'flex items-center gap-2');
+        const addSel = el('select', 'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100');
+        ['hero', 'promotions', 'recommended', 'media', 'banner', 'flyer', 'video', 'nav-cards'].forEach((t) => {
+          const o = el('option', '', { value: t });
+          o.textContent = `Bloque: ${t}`;
+          addSel.appendChild(o);
+        });
+        addBar.append(
+          addSel,
+          smallAddBtn('+ Agregar bloque', () => {
+            const b = createLandingBlock(addSel.value);
+            doc.blocks.push(b);
+            state.expandedLanding.add(b.id);
+            markDirty();
+            renderActiveEditor();
+          }),
+        );
+        editorBody.appendChild(addBar);
+
+        doc.blocks.forEach((block, idx) => {
+          editorBody.appendChild(
+            accordionCard({
+              key: block.id,
+              expandedSet: state.expandedLanding,
+              badge: block.type,
+              title: block.title || block.id,
+              enabled: block.enabled,
+              onToggleEnabled: (v) => (block.enabled = v),
+              onMoveUp: {
+                disabled: idx === 0,
+                fn: () => {
+                  [doc.blocks[idx - 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx - 1]];
+                  markDirty();
+                  renderActiveEditor();
+                },
+              },
+              onMoveDown: {
+                disabled: idx === doc.blocks.length - 1,
+                fn: () => {
+                  [doc.blocks[idx + 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx + 1]];
+                  markDirty();
+                  renderActiveEditor();
+                },
+              },
+              onRemove: () => {
+                doc.blocks.splice(idx, 1);
+                markDirty();
+                renderActiveEditor();
+              },
+              buildBody: (body) => {
+                if (block.type === 'hero') {
+                  body.append(
+                    textInput('Título override', block.title, (v) => (block.title = v), { nullable: true, placeholder: 'Usa nombre del negocio' }),
+                    textInput('Tagline override', block.tagline, (v) => (block.tagline = v), { nullable: true }),
+                    toggleInput('Mostrar badge de horario', block.show_hours_badge, (v) => (block.show_hours_badge = v)),
+                  );
+                  if (!block.background_video) {
+                    body.appendChild(
+                      smallAddBtn('+ Video de fondo', () => {
+                        block.background_video = { enabled: true, src: '', type: 'video/webm', poster: null, autoplay: true, loop: true, muted: true, preload: 'auto' };
+                        markDirty();
+                        renderActiveEditor();
+                      }),
+                    );
+                  } else {
+                    const vBox = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 space-y-2');
+                    vBox.append(
+                      toggleInput('Video de fondo activo', block.background_video.enabled !== false, (v) => (block.background_video.enabled = v)),
+                      assetInput('Archivo de video', block.background_video.src, (v) => (block.background_video.src = v || ''), { folder: '', kind: 'video' }),
+                      assetInput('Poster opcional', block.background_video.poster ?? null, (v) => (block.background_video.poster = v), { nullable: true, folder: '', kind: 'image' }),
+                    );
+                    body.appendChild(vBox);
+                  }
+                  if (!block.scroll_reveal) block.scroll_reveal = { overlay_from: 0.15, overlay_to: 0.7, overlay_range_vh: 45 };
+                  const sr = block.scroll_reveal;
+                  body.append(
+                    rangeInput('Oscuridad inicial', sr.overlay_from ?? 0.15, 0, 1, 0.05, (v) => (sr.overlay_from = v), ''),
+                    rangeInput('Oscuridad al bajar', sr.overlay_to ?? 0.7, 0, 1, 0.05, (v) => (sr.overlay_to = v), ''),
+                  );
+                } else if (block.type === 'promotions' || block.type === 'recommended') {
+                  body.append(
+                    textInput('Título', block.title, (v) => (block.title = v)),
+                    textInput('Badge', block.badge, (v) => (block.badge = v)),
+                    textInput('Máximo de items', block.max_items, (v) => (block.max_items = v), { type: 'number' }),
+                    textInput('Texto enlace', block.see_all_label, (v) => (block.see_all_label = v)),
+                    textInput('Destino enlace', block.see_all_href, (v) => (block.see_all_href = v)),
+                  );
+                  if (block.type === 'recommended') {
+                    body.appendChild(
+                      textInput('Filtro por categoría (opcional)', block.category_filter ?? '', (v) => {
+                        if (v) block.category_filter = v;
+                        else delete block.category_filter;
+                      }),
+                    );
+                  }
+                } else if (block.type === 'media') {
+                  body.append(
+                    textInput('Título', block.title, (v) => (block.title = v)),
+                    textInput('Badge', block.badge, (v) => (block.badge = v)),
+                  );
+                  const addRow = el('div', 'flex gap-1.5 flex-wrap pt-1');
+                  ['banner', 'flyer', 'video'].forEach((kind) => {
+                    addRow.appendChild(
+                      smallAddBtn(`+ ${kind}`, () => {
+                        const item = createLandingBlock(kind);
+                        block.items.push(item);
+                        state.expandedLandingMedia.add(item.id);
+                        markDirty();
+                        renderActiveEditor();
+                      }),
+                    );
+                  });
+                  body.appendChild(addRow);
+
+                  (block.items || []).forEach((item, mIdx) => {
+                    body.appendChild(
+                      accordionCard({
+                        key: item.id,
+                        expandedSet: state.expandedLandingMedia,
+                        badge: item.type,
+                        title: item.title || item.alt || item.id,
+                        enabled: item.enabled,
+                        onToggleEnabled: (v) => (item.enabled = v),
+                        onMoveUp: {
+                          disabled: mIdx === 0,
+                          fn: () => {
+                            [block.items[mIdx - 1], block.items[mIdx]] = [block.items[mIdx], block.items[mIdx - 1]];
+                            markDirty();
+                            renderActiveEditor();
+                          },
+                        },
+                        onMoveDown: {
+                          disabled: mIdx === block.items.length - 1,
+                          fn: () => {
+                            [block.items[mIdx + 1], block.items[mIdx]] = [block.items[mIdx], block.items[mIdx + 1]];
+                            markDirty();
+                            renderActiveEditor();
+                          },
+                        },
+                        onRemove: () => {
+                          block.items.splice(mIdx, 1);
+                          markDirty();
+                          renderActiveEditor();
+                        },
+                        buildBody: (mb) => appendMediaItemFields(mb, item),
+                      }),
+                    );
+                  });
+                } else if (block.type === 'banner' || block.type === 'flyer' || block.type === 'video') {
+                  appendMediaItemFields(body, block);
+                } else if (block.type === 'nav-cards') {
+                  body.appendChild(
+                    smallAddBtn('+ Tarjeta', () => {
+                      block.cards.push({ id: `card-${Date.now()}`, icon: 'utensils', title: 'Nueva tarjeta', description: '', cta_label: 'Ver más', href: '/menu' });
+                      markDirty();
+                      renderActiveEditor();
+                    }),
+                  );
+                  (block.cards || []).forEach((c, cIdx) => {
+                    const cBox = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 space-y-2');
+                    const top = el('div', 'flex justify-between items-center');
+                    const t = el('span', 'text-[11px] font-semibold text-zinc-200');
+                    t.textContent = c.title || c.id;
+                    top.append(
+                      t,
+                      iconBtn('×', 'Quitar', false, () => {
+                        block.cards.splice(cIdx, 1);
+                        markDirty();
+                        renderActiveEditor();
+                      }, true),
+                    );
+                    cBox.append(
+                      top,
+                      selectInput('Icono', c.icon, NAV_ICON_OPTIONS, (v) => (c.icon = v)),
+                      textInput('Título', c.title, (v) => (c.title = v)),
+                      textInput('Descripción', c.description, (v) => (c.description = v), { type: 'textarea' }),
+                      textInput('Texto botón', c.cta_label, (v) => (c.cta_label = v)),
+                      textInput('Destino (href)', c.href, (v) => (c.href = v)),
+                    );
+                    body.appendChild(cBox);
+                  });
+                }
+              },
+            }),
+          );
+        });
+      }
+
+      function appendMediaItemFields(body, item) {
+        if (item.type === 'video') {
+          appendVideoFields(body, item, { includeLayout: true });
+          return;
+        }
+        body.appendChild(
+          selectInput(
+            'Ancho en fila',
+            item.layout ?? 'full',
+            [
+              { value: 'full', label: 'Completo (full)' },
+              { value: 'half', label: 'Mitad (half)' },
+              { value: 'third', label: 'Tercio (third)' },
+            ],
+            (v) => (item.layout = v),
+          ),
+        );
+        if (item.type === 'banner') {
+          body.append(
+            assetInput('Imagen', item.image_url, (v) => (item.image_url = v), { nullable: true, folder: 'flayers', kind: 'image' }),
+            textInput('Texto alt', item.alt ?? '', (v) => (item.alt = v)),
+            textInput('Título', item.title ?? '', (v) => (item.title = v)),
+            textInput('Descripción', item.description ?? '', (v) => (item.description = v), { type: 'textarea' }),
+            textInput('Altura mínima', item.min_height ?? '280px', (v) => (item.min_height = v), { placeholder: '350px' }),
+            textInput('Texto CTA', item.cta_label ?? '', (v) => (item.cta_label = v)),
+            textInput('Destino CTA (whatsapp, /menu, https://...)', item.cta_href ?? '', (v) => (item.cta_href = v)),
+            textInput('Mensaje WhatsApp CTA', item.cta_message ?? '', (v) => (item.cta_message = v)),
+            selectInput('Target CTA', item.cta_target ?? '_self', [{ value: '_self', label: 'Misma pestaña' }, { value: '_blank', label: 'Nueva pestaña' }], (v) => (item.cta_target = v)),
+          );
+        } else if (item.type === 'flyer') {
+          body.append(
+            assetInput('Imagen', item.image_url, (v) => (item.image_url = v || ''), { folder: 'flayers', kind: 'image' }),
+            textInput('Texto alt', item.alt ?? '', (v) => (item.alt = v)),
+            selectInput('Proporción', item.aspect ?? '', ASPECT_OPTIONS, (v) => {
+              if (v === undefined) delete item.aspect;
+              else item.aspect = v;
+            }, { emptyAsUndefined: true }),
+            textInput('Destino (opcional)', item.href ?? '', (v) => (item.href = v)),
+            textInput('Mensaje WhatsApp', item.message ?? '', (v) => (item.message = v)),
+            selectInput('Target', item.target ?? '_self', [{ value: '_self', label: 'Misma pestaña' }, { value: '_blank', label: 'Nueva pestaña' }], (v) => (item.target = v)),
+          );
+        }
+      }
+
+      // ─── Tab 3: Enlaces (enlaces.json) ──────────────────────────────────────
+      function createEnlacesBlock(type) {
+        const id = `${type}-${Date.now()}`;
+        switch (type) {
+          case 'link':
+            return { id, type: 'link', enabled: true, style: 'default', color: 'default', icon: 'whatsapp', label: 'Nuevo enlace', sublabel: '', href: 'whatsapp', target: '_blank' };
+          case 'banner':
+            return { id, type: 'banner', enabled: true, title: 'Promoción', description: '', image_url: null, accent: '#ef4444', cta_label: 'Pedir ahora', cta_href: 'whatsapp', cta_message: '' };
+          case 'video':
+            return { id, type: 'video', enabled: true, title: 'Video', provider: 'tiktok', video_id: '', autoplay: false, muted: false, caption: '' };
+          case 'product-carousel':
+            return { id, type: 'product-carousel', enabled: true, title: 'Recomendados', subtitle: '', filter: 'recommended', max_items: 8, cta_label: 'Ver menú', cta_href: '/menu' };
+          case 'gallery-grid':
+            return { id, type: 'gallery-grid', enabled: true, title: 'Galería', max_items: 6, cta_label: 'Ver galería', cta_href: '/galeria' };
+          case 'divider':
+            return { id, type: 'divider', enabled: true, label: 'Sección' };
+        }
+      }
+
+      function renderEnlacesEditor() {
+        const doc = state.enlaces;
+        if (!doc.meta) doc.meta = { title: '', tagline: '', logo_url: null, theme: 'light' };
+        if (!Array.isArray(doc.blocks)) doc.blocks = [];
+
+        const { box: metaBox } = card('Metadatos de Enlaces');
+        metaBox.append(
+          textInput('Título', doc.meta.title ?? '', (v) => (doc.meta.title = v)),
+          textInput('Tagline', doc.meta.tagline ?? '', (v) => (doc.meta.tagline = v), { type: 'textarea' }),
+          assetInput('Logo', doc.meta.logo_url, (v) => (doc.meta.logo_url = v), { nullable: true, folder: '', kind: 'image' }),
+          selectInput('Tema', doc.meta.theme ?? 'light', [{ value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }], (v) => (doc.meta.theme = v)),
+        );
+        editorBody.appendChild(metaBox);
+
+        const addBar = el('div', 'flex items-center gap-2');
+        const addSel = el('select', 'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100');
+        ['link', 'banner', 'video', 'product-carousel', 'gallery-grid', 'divider'].forEach((t) => {
+          const o = el('option', '', { value: t });
+          o.textContent = `Bloque: ${t}`;
+          addSel.appendChild(o);
+        });
+        addBar.append(
+          addSel,
+          smallAddBtn('+ Agregar bloque', () => {
+            const b = createEnlacesBlock(addSel.value);
+            doc.blocks.push(b);
+            state.expandedEnlaces.add(b.id);
+            markDirty();
+            renderActiveEditor();
+          }),
+        );
+        editorBody.appendChild(addBar);
+
+        doc.blocks.forEach((block, idx) => {
+          editorBody.appendChild(
+            accordionCard({
+              key: block.id,
+              expandedSet: state.expandedEnlaces,
+              badge: block.type,
+              title: block.label || block.title || block.id,
+              enabled: block.enabled,
+              onToggleEnabled: (v) => (block.enabled = v),
+              onMoveUp: {
+                disabled: idx === 0,
+                fn: () => {
+                  [doc.blocks[idx - 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx - 1]];
+                  markDirty();
+                  renderActiveEditor();
+                },
+              },
+              onMoveDown: {
+                disabled: idx === doc.blocks.length - 1,
+                fn: () => {
+                  [doc.blocks[idx + 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx + 1]];
+                  markDirty();
+                  renderActiveEditor();
+                },
+              },
+              onRemove: () => {
+                doc.blocks.splice(idx, 1);
+                markDirty();
+                renderActiveEditor();
+              },
+              buildBody: (body) => {
+                if (block.type === 'link') {
+                  body.append(
+                    textInput('Etiqueta', block.label, (v) => (block.label = v)),
+                    textInput('Subtítulo ("phone", "address" o texto)', block.sublabel, (v) => (block.sublabel = v), { nullable: true }),
+                    textInput('Destino (whatsapp, instagram, facebook, tiktok, google_maps, tel, /menu…)', block.href, (v) => (block.href = v)),
+                    selectInput('Estilo', block.style ?? 'default', [{ value: 'default', label: 'Estándar' }, { value: 'primary', label: 'Principal (verde)' }, { value: 'social', label: 'Red social' }], (v) => (block.style = v)),
+                    selectInput('Icono', block.icon, LINK_ICON_OPTIONS, (v) => (block.icon = v)),
+                    selectInput('Color', block.color ?? 'default', LINK_COLOR_OPTIONS, (v) => (block.color = v)),
+                    selectInput('Target', block.target ?? '_self', [{ value: '_self', label: '_self' }, { value: '_blank', label: '_blank' }, { value: '_parent', label: '_parent' }, { value: '_top', label: '_top' }], (v) => (block.target = v)),
+                    textInput('Mensaje WhatsApp (opcional)', block.cta_message ?? '', (v) => (block.cta_message = v)),
+                  );
+                } else if (block.type === 'banner') {
+                  body.append(
+                    textInput('Título', block.title ?? '', (v) => (block.title = v)),
+                    textInput('Descripción', block.description ?? '', (v) => (block.description = v), { type: 'textarea' }),
+                    assetInput('Imagen', block.image_url, (v) => (block.image_url = v), { nullable: true, folder: 'flayers', kind: 'image' }),
+                    textInput('Color acento (hex)', block.accent ?? '#ef4444', (v) => (block.accent = v), { type: 'color' }),
+                    textInput('Texto botón', block.cta_label ?? '', (v) => (block.cta_label = v)),
+                    textInput('Destino botón', block.cta_href ?? '', (v) => (block.cta_href = v)),
+                    textInput('Mensaje WhatsApp', block.cta_message ?? '', (v) => (block.cta_message = v)),
+                  );
+                } else if (block.type === 'video') {
+                  appendVideoFields(body, block);
+                } else if (block.type === 'product-carousel') {
+                  body.append(
+                    textInput('Título', block.title, (v) => (block.title = v)),
+                    textInput('Subtítulo', block.subtitle ?? '', (v) => (block.subtitle = v)),
+                    selectInput('Filtro', block.filter ?? 'recommended', [{ value: 'recommended', label: 'Recomendados' }, { value: 'category', label: 'Por categoría' }], (v) => (block.filter = v)),
+                    textInput('Texto de categoría (si aplica)', block.category_filter ?? '', (v) => (block.category_filter = v)),
+                    textInput('Máximo de items', block.max_items ?? 8, (v) => (block.max_items = v), { type: 'number' }),
+                    textInput('Texto CTA', block.cta_label ?? '', (v) => (block.cta_label = v)),
+                    textInput('Destino CTA', block.cta_href ?? '', (v) => (block.cta_href = v)),
+                  );
+                } else if (block.type === 'gallery-grid') {
+                  body.append(
+                    textInput('Título', block.title, (v) => (block.title = v)),
+                    textInput('Máximo de items', block.max_items ?? 6, (v) => (block.max_items = v), { type: 'number' }),
+                    textInput('Texto CTA', block.cta_label ?? '', (v) => (block.cta_label = v)),
+                    textInput('Destino CTA', block.cta_href ?? '', (v) => (block.cta_href = v)),
+                  );
+                } else if (block.type === 'divider') {
+                  body.appendChild(textInput('Etiqueta', block.label, (v) => (block.label = v)));
+                }
+              },
+            }),
+          );
+        });
+      }
+
+      function renderActiveEditor() {
+        editorBody.innerHTML = '';
+        if (state.activeTab === 'files') {
+          editorBody.className = 'flex-1 flex flex-col min-h-0 overflow-hidden p-3.5 gap-3';
+          renderMediaLibrary(editorBody, state.mediaFilter, null);
+          return;
+        }
+        editorBody.className = 'flex-1 overflow-y-auto p-3.5 space-y-3';
+        if (!state[state.activeTab]) return;
+        if (state.activeTab === 'theme') renderThemeEditor();
+        if (state.activeTab === 'landing') renderLandingEditor();
+        if (state.activeTab === 'enlaces') renderEnlacesEditor();
+      }
+
+      // ─── Save, Discard, Sync & Init ─────────────────────────────────────────
+      async function saveActive() {
+        const tab = state.activeTab;
+        if (!['theme', 'landing', 'enlaces'].includes(tab)) return;
+        clearTimeout(draftTimers[tab]);
+        draftTimers[tab] = null;
+        showError('');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Guardando…';
+        try {
+          const res = await fetch(`/__dev-studio/config/${tab}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state[tab]),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            const details = Array.isArray(data.issues) ? `\n${data.issues.join('\n')}` : '';
+            showError(`${data.error || 'Error al guardar.'}${details}`);
+            updateStatus('Error');
+            showToast('Revisá los errores de validación', 'error');
+            return;
+          }
+          state.dirty[tab] = false;
+          updateStatus('Guardado');
+          showToast(`Guardado ${data.file}`);
+          reloadPreview();
+        } catch (err) {
+          showError(err.message || String(err));
+          updateStatus('Error');
+          showToast('Error al guardar', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = 'Guardar <span class="hidden sm:inline opacity-70 font-normal ml-0.5">⌘S</span>';
+        }
+      }
+
+      async function discardActive() {
+        const tab = state.activeTab;
+        if (!['theme', 'landing', 'enlaces'].includes(tab)) return;
+        clearTimeout(draftTimers[tab]);
+        draftTimers[tab] = null;
+        try {
+          const res = await fetch(`/__dev-studio/draft/${tab}/reset`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showToast(data.error || 'No se pudo descartar.', 'error');
+            return;
+          }
+          state[tab] = data.data;
+          state.dirty[tab] = false;
+          state.selectedDecorKey = null;
+          showError('');
+          updateStatus();
+          renderActiveEditor();
+          reloadPreview();
+          showToast(`Restaurado ${tab}.json desde disco`);
+        } catch (err) {
+          showToast(err.message || 'Error al descartar', 'error');
+        }
+      }
+
+      async function syncApiSnapshot() {
+        if (!syncApiBtn || !apiCacheLabel) return;
+        syncApiBtn.disabled = true;
+        apiCacheLabel.textContent = 'Sincronizando…';
+        try {
+          const res = await fetch('/__dev-studio/sync-api', { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showToast(data.error || 'Error al sincronizar API', 'error');
+            return;
+          }
+          state.apiCache = data.apiCache || state.apiCache;
+          updateApiCacheBadge();
+          reloadPreview();
+          showToast(
+            state.apiCache.mode === 'api'
+              ? `Snapshot actualizado (${state.apiCache.count} recursos)`
+              : 'Caché dev limpiada (modo local)',
+          );
+        } catch (err) {
+          showToast(err.message || 'Error al sincronizar API', 'error');
+        } finally {
+          syncApiBtn.disabled = false;
+          updateApiCacheBadge();
+        }
+      }
+
+      async function init() {
+        try {
+          const res = await fetch('/__dev-studio/state');
+          const data = await res.json();
+          state.theme = data.theme;
+          state.landing = data.landing;
+          state.enlaces = data.enlaces;
+          state.dirty = data.dirty || { theme: false, landing: false, enlaces: false };
+          state.apiCache = data.apiCache || state.apiCache;
+          state.menuBlocks = data.menuBlocks || [];
+          state.cardCatalog = data.cardCatalog || state.cardCatalog;
+          state.assets = data.assets || [];
+          state.folders = data.folders || [];
+          updateApiCacheBadge();
+          updateCanvasButton();
+          updateStatus();
+          renderActiveEditor();
+          canvas.attach(activeFrame);
+        } catch (err) {
+          showError(`No se pudo cargar /__dev-studio/state: ${err.message}`);
+        }
+      }
+
+      previewFrameA.addEventListener('load', () => {
+        if (activeFrame === previewFrameA) canvas.attach(previewFrameA);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+      document.querySelectorAll('.route-btn').forEach((btn) => btn.addEventListener('click', () => setRoute(btn.dataset.route)));
+      document.querySelectorAll('.vp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setViewport(btn.dataset.vp, btn.dataset.vpmode || 'desktop');
+        });
+      });
+
+      canvasToggleBtn?.addEventListener('click', () => {
+        state.canvasEnabled = !state.canvasEnabled;
+        updateCanvasButton();
+        canvas.updateHud();
+      });
+      syncApiBtn?.addEventListener('click', syncApiSnapshot);
+      discardBtn?.addEventListener('click', discardActive);
+      document.getElementById('reload-preview').addEventListener('click', reloadPreview);
+      saveBtn.addEventListener('click', saveActive);
+      document.getElementById('asset-modal-close').addEventListener('click', () => assetModal.classList.add('hidden'));
+      assetModal.addEventListener('click', (e) => {
+        if (e.target === assetModal) assetModal.classList.add('hidden');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveActive();
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>

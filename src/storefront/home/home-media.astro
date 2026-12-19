@@ -3,54 +3,13 @@
  * Home — Media section (banners, flyers, videos).
  *
  * Renders a list of heterogeneous media items declared in
- * `src/data/api/landing.json` under the `media` key.
- *
- * Supported item types:
- *   banner — image + optional overlay text + optional CTA link
- *   flyer  — full-width image (no text overlay; optional link on click)
- *   video  — YouTube / TikTok / Facebook embed, or a video hosted in the repo
- *
- * Layout modes (set per item via `layout`):
- *   "full"  — spans the full container width (default)
- *   "half"  — 2 columns on md+; stacks on mobile
- *   "third" — 3 columns on lg+, 2 on md, stacks on mobile
- *   Consecutive items with the same "half"/"third" layout are grouped into a
- *   row. A leftover item that can't fill a row renders alone at full width.
- *
- * Common item fields:
- *   id, type, layout, enabled (false hides the item)
- *
- * banner: image_url | image, alt, title, description, cta_label,
- *         cta_href | resolved_cta_href, cta_target, min_height
- *
- * flyer:  image_url | image, alt, href | resolved_href, target, aspect
- *
- * video:  provider: 'youtube' | 'tiktok' | 'facebook' | 'local'
- *                   (aliases for local: 'self' | 'repo' | 'mp4' | 'file')
- *         video_id : id OR full URL (youtube / tiktok / facebook)
- *         src      : (local) "/videos/a.mp4"  -> public/videos/a.mp4
- *                           "videos/a.mp4"   -> src/assets/videos/a.mp4
- *                           "https://..."    -> remote file
- *         src_webm : (local, optional) extra WebM source
- *         poster   : (local, optional) poster image
- *         aspect   : '16:9' | '9:16' | '1:1' | '4:5'
- *                    (default: 9:16 for tiktok, 16:9 otherwise)
- *         autoplay, muted, loop, controls : booleans
- *                    (autoplay forces muted; local autoplay videos only play
- *                     while visible on screen)
- *         title, caption
- *
- * Props:
- *   block — section config ({ title, badge, id, _items | items })
- *   items — fallback array of media items
+ * `src/data/config/landing.json` under the `media` block.
+ * Delegates video rendering to the shared `../ui/video-player.astro`.
  */
 import ArrowUpRight from '../icons/arrow-up-right.astro';
+import VideoPlayer from '../ui/video-player.astro';
 import {
-  normalizeProvider,
-  resolveAspect,
-  buildConfiguredEmbedUrl,
   resolveFromAssets,
-  PROVIDER_LABELS,
   ASPECTS,
 } from '../utils/video';
 
@@ -63,76 +22,31 @@ const rawItems = block?._items ?? block?.items ?? fallbackItems ?? [];
 const title = block?.title ?? 'Destacados';
 const badge = block?.badge ?? 'Novedades';
 
-// ───────────────────────── Local files (src/assets) ─────────────────────────
-const assetFiles = import.meta.glob('/src/assets/**/*.{mp4,webm,mov,m4v,jpg,jpeg,png,webp,avif}', {
+const assetFiles = import.meta.glob('/src/assets/**/*.{jpg,jpeg,png,webp,avif}', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
-/** Path resolution against this section's asset map (images + video). */
 const resolveFile = (path) => resolveFromAssets(path, assetFiles);
 
-/** Image helper: accepts item.image_url / item.image (URL, public path or src/assets path). */
 const imageOf = (item) => {
   const raw = item.image_url ?? item.image;
   return raw ? (resolveFile(raw) ?? raw) : null;
 };
 
-// ───────────────────────────── Link helpers ─────────────────────────────
 const relFor = (target) => (target === '_blank' ? 'noopener noreferrer' : undefined);
 
-// ───────────────────────────── Video helpers ─────────────────────────────
-/** Normalises a video item into everything the template needs (or null if unusable). */
-function buildVideo(item) {
-  const provider = normalizeProvider(item.provider);
-  const autoplay = Boolean(item.autoplay);
-  const muted = autoplay ? true : Boolean(item.muted);
-  const loop = Boolean(item.loop);
-  const controls = item.controls !== false;
-
-  const { cssAspect, vertical } = resolveAspect(provider, item.aspect);
-  const base = {
-    provider,
-    autoplay,
-    muted,
-    loop,
-    controls,
-    cssAspect,
-    vertical,
-    label: PROVIDER_LABELS[provider] ?? 'Video',
-  };
-
-  if (provider === 'local') {
-    const src = resolveFile(item.src ?? item.video_url ?? item.video_id);
-    if (!src) return null;
-    const poster = item.poster ? (resolveFile(item.poster) ?? item.poster) : undefined;
-    return { ...base, kind: 'local', src, webm: resolveFile(item.src_webm), poster };
-  }
-
-  const src = buildConfiguredEmbedUrl(provider, item.video_id, {
-    autoplay,
-    muted,
-    loop,
-    controls,
-  });
-
-  return src ? { ...base, kind: 'embed', src } : null;
-}
-
-// ───────────────────────────── Normalise items ─────────────────────────────
 const items = rawItems
   .filter((it) => it && it.enabled !== false && it.active !== false)
-  .map((it) => (it.type === 'video' ? { ...it, _video: buildVideo(it) } : it))
   .filter((it) => {
-    if (it.type === 'video') return Boolean(it._video);
+    if (it.type === 'video') return Boolean(it.video_id || it.src || it.video_url);
     if (it.type === 'banner' || it.type === 'flyer') return Boolean(imageOf(it));
     return false;
   });
 
 if (items.length === 0) return;
 
-// ───────────────────────────── Grouping into rows ─────────────────────────────
 const COLS = { half: 2, third: 3 };
 const rows = [];
 let i = 0;
@@ -158,14 +72,11 @@ const gridClass = (cols) =>
     : cols === 2
       ? 'grid grid-cols-1 md:grid-cols-2 gap-5'
       : '';
-
-const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._video.autoplay);
 ---
 
 {items.length > 0 && (
   <section class="px-6 pb-16 sm:pb-24" id={block?.id ?? 'home-media'}>
     <div class="max-w-5xl mx-auto space-y-8">
-      <!-- Section header -->
       <div>
         {badge && <p class="text-xs font-semibold text-primary uppercase tracking-widest mb-1">{badge}</p>}
         <h2 class="text-3xl sm:text-4xl font-display text-white leading-tight">
@@ -173,7 +84,6 @@ const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._v
         </h2>
       </div>
 
-      <!-- Media rows -->
       <div class="space-y-5">
         {rows.map((row) => {
           const compact = row.cols > 1;
@@ -183,7 +93,6 @@ const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._v
                 const img = imageOf(item);
                 const href = item.resolved_href ?? item.href;
                 const ctaHref = item.resolved_cta_href ?? item.cta_href;
-                const v = item._video;
 
                 return (
                   <div data-media-item={item.id}>
@@ -242,7 +151,7 @@ const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._v
                         )}
                       </div>
                     )}
-        
+
                     {item.type === 'flyer' && (() => {
                       const flyerStyle = ASPECTS[item.aspect] ? `aspect-ratio:${ASPECTS[item.aspect]};` : undefined;
                       const imgClass = flyerStyle ? 'w-full h-full object-cover' : 'w-full object-cover';
@@ -269,50 +178,8 @@ const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._v
                       );
                     })()}
 
-                    {item.type === 'video' && v && (
-                      <div class="space-y-2">
-                        {item.title && (
-                          <h3 class="text-base font-bold text-white px-0.5">{item.title}</h3>
-                        )}
-                        <div
-                          class="relative w-full mx-auto rounded-2xl overflow-hidden border border-white/10 bg-black/30 max-h-100"
-                          style={`aspect-ratio:${v.cssAspect};${v.vertical ? 'max-width:360px;' : ''}`}
-                        >
-                          {v.kind === 'local' ? (
-                            <video
-                              class="absolute inset-0 w-full h-full object-contain bg-black"
-                              controls={v.controls}
-                              muted={v.muted}
-                              loop={v.loop}
-                              playsinline
-                              preload={v.autoplay ? 'auto' : 'metadata'}
-                              poster={v.poster}
-                              data-autoplay={v.autoplay ? 'true' : undefined}
-                              aria-label={item.title ?? 'Video'}
-                            >
-                              {v.webm && <source src={v.webm} type="video/webm" />}
-                              <source src={v.src} type="video/mp4" />
-                              Tu navegador no soporta la reproducción de video.
-                            </video>
-                          ) : (
-                            <iframe
-                              src={v.src}
-                              title={item.title ?? `${v.label} video`}
-                              class="absolute inset-0 w-full h-full"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
-                              allowfullscreen
-                              loading="lazy"
-                              referrerpolicy="strict-origin-when-cross-origin"
-                              frameborder="0"
-                            />
-                          )}
-                        </div>
-                        {item.caption && (
-                          <p class:list={['text-xs text-primary-text/50 px-0.5 leading-relaxed', v.vertical && 'text-center']}>
-                            {item.caption}
-                          </p>
-                        )}
-                      </div>
+                    {item.type === 'video' && (
+                      <VideoPlayer item={item} variant="card" headingTag="h3" />
                     )}
                   </div>
                 );
@@ -323,29 +190,4 @@ const hasLocalAutoplay = items.some((it) => it._video?.kind === 'local' && it._v
       </div>
     </div>
   </section>
-)}
-
-{hasLocalAutoplay && (
-  <script>
-    // Local autoplay videos: play only while visible, pause when scrolled away.
-    const videos = document.querySelectorAll('video[data-autoplay="true"]');
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const video = entry.target;
-            if (entry.isIntersecting) {
-              video.play().catch(() => {});
-            } else {
-              video.pause();
-            }
-          });
-        },
-        { threshold: 0.4 }
-      );
-      videos.forEach((v) => io.observe(v));
-    } else {
-      videos.forEach((v) => v.play().catch(() => {}));
-    }
-  </script>
 )}

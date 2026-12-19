@@ -1,48 +1,30 @@
 ---
 /**
- * WhatsAppContacts — contact picker dialog for multi-number WhatsApp.
+ * WhatsAppContacts — international contact picker dialog for multi-number WhatsApp.
  *
- * Props:
- * - `settings` — the site settings (uses `settings.whatsapp`).
+ * Uses `WhatsApp.getContacts(settings)` so every contact brings its own
+ * `country_code`, `number`, precomputed `e164Digits`, `displayNumber`, `role`,
+ * and `message_template` — zero hardcoded country codes.
  *
- * Behavior:
- * - With 0–1 contacts it ships only the dialog markup (unused) — every
- *   `wa.me` anchor keeps its direct default behavior.
- * - With 2+ contacts a delegated click handler intercepts ANY anchor whose
- *   href contains `wa.me` (FAB, hero CTA, promotions, enlaces blocks,
- *   WhatsApp button…) and opens this picker instead; the chosen contact
- *   receives the original `?text=` message.
- * - Client scripts that open WhatsApp programmatically (product detail,
- *   checkout) can await `window.__waContacts.pickNumber()` to resolve the
- *   chosen number (falls back to the primary number when unavailable).
- *
- * Zero JS when no contacts ship: the script exits before attaching listeners.
+ * - With 1 enabled contact, `window.__waContacts.open()` and `wa.me` anchors go straight through.
+ * - With 2+ enabled contacts, any `a[href*="wa.me"]` click opens this picker.
  */
 import Whatsapp from '../icons/whatsapp.astro';
+import { WhatsApp } from '../utils/whatsapp.js';
 
 interface Props {
-  settings?: {
-    whatsapp?: {
-      number?: string;
-      message_template?: string | null;
-      contacts?: Array<{ label: string; number: string; description?: string | null }>;
-    };
-  } | null;
+  settings?: Record<string, any> | null;
 }
 
 const { settings = null } = Astro.props;
 
-const whatsapp = settings?.whatsapp ?? {};
-const primaryNumber = whatsapp.number ?? '';
-const configured = Array.isArray(whatsapp.contacts) ? whatsapp.contacts : [];
-const contacts = configured.length > 0
-  ? configured
-  : primaryNumber
-    ? [{ label: 'WhatsApp', number: primaryNumber, description: null }]
-    : [];
+const contacts = WhatsApp.getContacts(settings);
+const primary = WhatsApp.getPrimaryContact(settings);
 
-// Data shipped to the client: effective contacts + the primary fallback.
-const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</g, '\\u003c');
+const payload = JSON.stringify({
+  primary: primary?.e164Digits ?? '',
+  contacts,
+}).replace(/</g, '\\u003c');
 ---
 
 {contacts.length > 0 && (
@@ -55,10 +37,8 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
     aria-modal="true"
     aria-label="Elegir a quién escribir por WhatsApp"
   >
-    <!-- Backdrop -->
     <div data-wa-backdrop class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
-    <!-- Sheet -->
     <div
       class="relative w-full sm:max-w-sm mb-0 sm:mb-0 rounded-t-3xl sm:rounded-3xl bg-secondary border border-white/15 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] overflow-hidden translate-y-4 sm:translate-y-0 transition-transform duration-200 pb-[env(safe-area-inset-bottom)]"
     >
@@ -86,11 +66,24 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
 <script>
   import { WhatsApp } from '../utils/whatsapp.js';
 
+  interface NormalizedContact {
+    id: string;
+    label: string;
+    country_code: string;
+    number: string;
+    e164Digits: string;
+    displayNumber: string;
+    description?: string | null;
+    role: string;
+    is_primary: boolean;
+    message_template?: string | null;
+  }
+
   (() => {
     const root = document.getElementById('wa-contacts');
     if (!root) return;
 
-    let payload: { primary: string; contacts: Array<{ label: string; number: string; description?: string | null }> };
+    let payload: { primary: string; contacts: NormalizedContact[] };
     try {
       payload = JSON.parse(root.dataset.waContacts || '{}');
     } catch {
@@ -104,15 +97,20 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
     const backdrop = root.querySelector('[data-wa-backdrop]');
     const cancelBtn = root.querySelector('[data-wa-cancel]');
 
-    let resolvePick: ((number: string | null) => void) | null = null;
+    let resolvePick: ((contact: NormalizedContact | null) => void) | null = null;
 
-    /** wa.me digits + country code — mirrors utils/whatsapp.js `WhatsApp.link`. */
-    function buildLink(number: string, message: string): string {
-      let digits = String(number ?? '').replace(/\D+/g, '');
-      if (digits && !digits.startsWith('51')) digits = `51${digits}`;
+    function buildLink(contact: NormalizedContact, message: string): string {
+      const digits = contact.e164Digits || WhatsApp.e164Digits(contact.number, contact.country_code);
       if (!digits) return '';
+      const text = message || contact.message_template || '';
       const base = `https://wa.me/${digits}`;
-      return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+      return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+    }
+
+    function filterByRole(role?: string): NormalizedContact[] {
+      if (!role) return contacts;
+      const matched = contacts.filter((c) => c.role === role || c.role === 'general');
+      return matched.length > 0 ? matched : contacts;
     }
 
     function show() {
@@ -123,39 +121,20 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
       });
     }
 
-    function hide(): string | null {
+    function hide(): null {
       root.classList.remove('opacity-100');
       root.classList.add('opacity-0', 'pointer-events-none');
       const picked = resolvePick;
       resolvePick = null;
       setTimeout(() => root.setAttribute('hidden', ''), 200);
-      // Unresolved dismiss → null (caller keeps its default behavior).
       picked?.(null);
       return null;
     }
 
-    /** Resolve with the chosen number; single contact short-circuits. */
-    function pickNumber(): Promise<string | null> {
-      if (contacts.length === 1) return Promise.resolve(contacts[0].number);
-      return new Promise((resolve) => {
-        resolvePick = resolve;
-        show();
-      });
-    }
-
-    function choose(number: string) {
-      const picked = resolvePick;
-      resolvePick = null;
-      root.classList.remove('opacity-100');
-      root.classList.add('opacity-0', 'pointer-events-none');
-      setTimeout(() => root.setAttribute('hidden', ''), 200);
-      picked?.(number);
-    }
-
-    // Render the contact list once.
-    if (list) {
+    function renderList(items: NormalizedContact[]) {
+      if (!list) return;
       list.innerHTML = '';
-      for (const contact of contacts) {
+      for (const contact of items) {
         const li = document.createElement('li');
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -165,15 +144,41 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
           <span class="flex-shrink-0 w-10 h-10 rounded-full bg-[#25D366]/15 flex items-center justify-center">
             <svg class="w-5 h-5 fill-[#25D366]" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
           </span>
-          <span class="min-w-0">
+          <span class="min-w-0 flex-1">
             <span class="block text-sm font-bold text-white truncate">${contact.label}</span>
-            ${contact.description ? `<span class="block text-xs text-primary-text/60 truncate">${contact.description}</span>` : ''}
+            ${contact.description ? `<span class="block text-xs text-primary-text/65 truncate">${contact.description}</span>` : ''}
+            ${contact.displayNumber ? `<span class="block text-[11px] font-mono text-primary-text/45 truncate">${contact.displayNumber}</span>` : ''}
           </span>`;
-        btn.addEventListener('click', () => choose(contact.number));
+        btn.addEventListener('click', () => choose(contact));
         li.appendChild(btn);
         list.appendChild(li);
       }
     }
+
+    function pickContact(role?: string): Promise<NormalizedContact | null> {
+      const scoped = filterByRole(role);
+      if (scoped.length === 1) return Promise.resolve(scoped[0]);
+      renderList(scoped);
+      return new Promise((resolve) => {
+        resolvePick = resolve;
+        show();
+      });
+    }
+
+    function pickNumber(role?: string): Promise<string | null> {
+      return pickContact(role).then((c) => c?.e164Digits ?? null);
+    }
+
+    function choose(contact: NormalizedContact) {
+      const picked = resolvePick;
+      resolvePick = null;
+      root.classList.remove('opacity-100');
+      root.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => root.setAttribute('hidden', ''), 200);
+      picked?.(contact);
+    }
+
+    renderList(contacts);
 
     backdrop?.addEventListener('click', hide);
     cancelBtn?.addEventListener('click', hide);
@@ -181,62 +186,35 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
       if (e.key === 'Escape' && !root.hasAttribute('hidden')) hide();
     });
 
-    /**
-     * Open `message` on the right contact; returns the URL (or null).
-     *
-     * `window.open` MUST run synchronously inside the click: browsers block
-     * popups opened after an `await`, because the click's user activation is
-     * already spent. That is exactly what silently killed the checkout's
-     * "PEDIR POR WHATSAPP" — the handler ran, the URL was built, and the
-     * popup blocker dropped the tab with no feedback at all.
-     *
-     * One contact → nothing to pick, so the tab opens right away. Several →
-     * the tab is reserved during the click (an empty one is still allowed)
-     * and pointed at the chosen contact afterwards; dismissing the picker
-     * closes it.
-     */
-    function openMessage(message: string): Promise<string | null> {
-      if (contacts.length === 1) {
-        const url = buildLink(contacts[0].number, message);
-        console.log('[wa] openMessage: single contact → openTab', url);
+    function openMessage(message: string, opts?: { role?: string }): Promise<string | null> {
+      const scoped = filterByRole(opts?.role);
+      if (scoped.length === 1) {
+        const url = buildLink(scoped[0], message);
         if (url) WhatsApp.openTab(url);
-        else console.warn('[wa] openMessage: empty URL for contact', contacts[0].number);
         return Promise.resolve(url || null);
       }
 
-      // Reserved WITHOUT `noopener` on purpose: this WindowProxy is what lets
-      // us navigate the tab once the contact is picked. wa.me is the only
-      // destination, so the opener is never exposed to an untrusted page.
       const popup = window.open('', '_blank');
-      console.log('[wa] openMessage: multi-contact → tab reserved during click', { reserved: !!popup });
-      return pickNumber().then((number) => {
-        const url = number ? buildLink(number, message) : '';
-        console.log('[wa] contact picked', { number, url: url.slice(0, 100) });
+      return pickContact(opts?.role).then((contact) => {
+        const url = contact ? buildLink(contact, message) : '';
         if (!url) {
-          console.log('[wa] picker dismissed → closing reserved tab');
           popup?.close();
           return null;
         }
-        // Reserved tab exists → just point it. Blocked reservation → openTab
-        // retries (and falls back to same-tab navigation if that is refused).
         if (popup) popup.location = url;
         else WhatsApp.openTab(url);
         return url;
       });
     }
 
-    // Public API for programmatic consumers (product detail, checkout).
     (window as any).__waContacts = {
       pickNumber,
-      /** Pick a number, then open `message` there. Returns the opened URL or null. */
+      pickContact,
       open: openMessage,
     };
 
     if (contacts.length < 2) return;
 
-    // Delegated interception: any wa.me anchor opens the picker, preserving
-    // the original ?text= message for the chosen contact. Anchors marked
-    // `data-wa-bypass` (e.g. the developer signature) are left untouched.
     document.addEventListener('click', (e) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest?.('a[href*="wa.me"]') as HTMLAnchorElement | null;
@@ -250,8 +228,6 @@ const payload = JSON.stringify({ primary: primaryNumber, contacts }).replace(/</
         /* keep empty message */
       }
       e.preventDefault();
-      // Same popup rule as `openMessage`: open inside the click itself, never
-      // after an `await`, or the browser silently drops the tab.
       void openMessage(message);
     });
   })();

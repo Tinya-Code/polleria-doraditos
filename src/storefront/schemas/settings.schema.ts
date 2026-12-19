@@ -21,19 +21,25 @@ const geoSchema = z.object({
 });
 
 const whatsappContactSchema = z.object({
+  id: z.string().optional(),
   label: z.string(),
+  /** Calling code without `+` (e.g. `"51"`, `"54"`, `"34"`, `"1"`). Optional for legacy payloads. */
+  country_code: z.string().optional(),
   number: z.string(),
   description: z.string().nullable().optional(),
+  role: z.enum(['orders', 'support', 'general']).optional(),
+  is_primary: z.boolean().optional(),
+  enabled: z.boolean().optional(),
+  message_template: z.string().nullable().optional(),
 });
 
 const whatsappSchema = z.object({
-  /** Primary number — legacy single-number contract; also the fallback. */
-  number: z.string(),
+  /** Legacy fallback only — omitted in v2 fixtures in favor of `contacts[]`. */
+  number: z.string().optional(),
   message_template: z.string().nullable(),
   /**
-   * Optional multi-contact list. When 2+ entries ship, every WhatsApp entry
-   * point opens the contact picker instead of linking straight to `number`.
-   * Absent/empty keeps the legacy single-number behavior.
+   * International selectable contact list. With 1 enabled entry, WhatsApp
+   * links open it directly; with 2+, every WhatsApp entry point opens the picker.
    */
   contacts: z.array(whatsappContactSchema).optional(),
 });
@@ -100,14 +106,15 @@ export const businessHoursSchema = z.object({
 const siteSeoSchema = z.object({
   site_name: z.string(),
   title: z.string(),
-  title_template: z.string(),
   description: z.string(),
   keywords: z.array(z.string()),
   og_image: z.string().nullable(),
-  twitter_card: z.string(),
-  locale: z.string(),
-  canonical_url: z.string().nullable(),
-  json_ld: z.record(z.string(), z.unknown()),
+  /** Derived automatically by `utils/seo.ts` when omitted (kept optional for legacy API payloads). */
+  title_template: z.string().optional(),
+  twitter_card: z.string().optional(),
+  locale: z.string().optional(),
+  canonical_url: z.string().nullable().optional(),
+  json_ld: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const restaurantSettingsSchema = z

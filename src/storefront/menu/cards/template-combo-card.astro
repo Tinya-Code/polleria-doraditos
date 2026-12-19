@@ -14,16 +14,17 @@
  * reference it from any combo's `card` in combos.json).
  */
 import { COMBO_CARD_REGISTRY, DEFAULT_COMBO_CARD_DESIGN } from './registry';
-import type { Combo } from '../../types/menu';
+import type { Combo, ComboCardDesign } from '../../types/menu';
 
 interface Props {
   combo: Combo;
   canOrder?: boolean;
+  cardDesign?: ComboCardDesign;
 }
 
-const { combo, canOrder = true } = Astro.props;
+const { combo, canOrder = true, cardDesign } = Astro.props;
 
-const designKey = combo.card ?? DEFAULT_COMBO_CARD_DESIGN;
+const designKey = cardDesign ?? combo.card ?? DEFAULT_COMBO_CARD_DESIGN;
 const Design = COMBO_CARD_REGISTRY[designKey];
 ---
 

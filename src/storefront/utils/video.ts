@@ -75,10 +75,13 @@ export function extractYouTubeId(v = ''): string {
   return m ? m[1] : String(v).trim();
 }
 
-/** Extracts a TikTok video ID from a bare ID or any common URL shape. */
+/** Extracts a TikTok post ID from a bare numeric ID or any common URL shape. */
 export function extractTikTokId(v = ''): string {
-  const m = String(v).match(/\/video\/(\d+)/);
-  return m ? m[1] : String(v).trim();
+  const raw = String(v).trim();
+  const m = raw.match(/(?:\/(?:video|photo|v)|\/player\/v1|\/embed\/v2)\/(\d+)/);
+  if (m) return m[1];
+  const digits = raw.match(/^(\d{10,})$/);
+  return digits ? digits[1] : raw;
 }
 
 /** Normalises a Facebook video reference (bare ID or URL) to a full URL. */
@@ -125,6 +128,7 @@ export function buildConfiguredEmbedUrl(
     case 'tiktok': {
       // Official TikTok player: supports autoplay / loop / controls params.
       const vid = extractTikTokId(videoId);
+      if (!/^\d+$/.test(vid)) return null;
       const params = new URLSearchParams({
         autoplay: String(autoplay),
         loop: String(loop),
@@ -140,6 +144,7 @@ export function buildConfiguredEmbedUrl(
         native_context_menu: '0',
         closed_caption: '0',
       });
+      if (mute) params.set('muted', '1');
       return `https://www.tiktok.com/player/v1/${vid}?${params}`;
     }
     case 'facebook': {
@@ -172,7 +177,11 @@ export function buildGalleryEmbedUrl(
     return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}${opts.autoplay ? '?autoplay=1' : ''}`;
   }
 
-  const ttMatch = href.match(/tiktok\.com\/(?:@[^/]+\/video\/|v\/)(\d+)/);
+  if (href.includes('tiktok.com/player/v1/')) {
+    return href;
+  }
+
+  const ttMatch = href.match(/tiktok\.com\/(?:@[^/]+\/(?:video|photo)|v)\/(\d+)/);
   if (ttMatch) return `https://www.tiktok.com/embed/v2/${ttMatch[1]}`;
 
   if (href.includes('facebook.com') && !href.includes('facebook.com/plugins/video.php')) {

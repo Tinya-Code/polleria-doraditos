@@ -70,6 +70,9 @@ export class ApiClient {
   /** @type {number} */
   #retryDelayMs;
 
+  /** @type {number | null} */
+  #lastDevCacheVersion = null;
+
   /**
    * @param {string} baseUrl
    * @param {{
@@ -226,24 +229,52 @@ export class ApiClient {
   }
 
   /**
+   * Access the optional dev-only snapshot cache registered by `devStudio()`.
+   * Production builds never set `globalThis.__menuDevApiCache`.
+   */
+  #getDevCache() {
+    const devCache =
+      typeof globalThis !== 'undefined' ? globalThis.__menuDevApiCache ?? null : null;
+    if (devCache && devCache.version !== this.#lastDevCacheVersion) {
+      this.#store.entries.clear();
+      this.#lastDevCacheVersion = devCache.version;
+    }
+    return devCache;
+  }
+
+  /**
    * GET the built URL. Repeated calls for the same URL share one request.
    * @returns {Promise<any>}
    */
   get() {
     const url = this.build();
+    const devCache = this.#getDevCache();
+
+    if (devCache) {
+      const snapshot = devCache.get(url);
+      if (snapshot !== undefined) return Promise.resolve(snapshot);
+    }
 
     if (!this.#store.enabled) {
-      return this.#request({}, { expectJson: true });
+      return this.#request({}, { expectJson: true }).then((res) => {
+        if (devCache) devCache.set(url, res);
+        return res;
+      });
     }
 
     const cached = this.#store.entries.get(url);
     if (cached) return cached;
 
-    const pending = this.#request({}, { expectJson: true }).catch((error) => {
-      // Never cache a failure: the next caller should be able to retry.
-      this.#store.entries.delete(url);
-      throw error;
-    });
+    const pending = this.#request({}, { expectJson: true })
+      .then((res) => {
+        if (devCache) devCache.set(url, res);
+        return res;
+      })
+      .catch((error) => {
+        // Never cache a failure: the next caller should be able to retry.
+        this.#store.entries.delete(url);
+        throw error;
+      });
 
     this.#store.entries.set(url, pending);
     return pending;
@@ -276,6 +307,12 @@ export class ApiClient {
     const baseUrl = this.build();
     const body = JSON.stringify({ token: null, method: 'GET', path, payload });
     const cacheKey = `${baseUrl}::GET::${path}::${JSON.stringify(payload)}`;
+    const devCache = this.#getDevCache();
+
+    if (devCache) {
+      const snapshot = devCache.get(cacheKey);
+      if (snapshot !== undefined) return Promise.resolve(snapshot);
+    }
 
     const execute = async () => {
       const result = await this.#request(
@@ -293,6 +330,7 @@ export class ApiClient {
           { status: result.error.status ?? null, url: baseUrl },
         );
       }
+      if (devCache) devCache.set(cacheKey, result);
       return result;
     };
 

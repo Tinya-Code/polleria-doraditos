@@ -15,15 +15,19 @@ import { WhatsApp } from '../utils/whatsapp.js';
 import Whatsapp from '../icons/whatsapp.astro';
 
 interface Props {
+  href?: string | null;
   phone?: string;
+  countryCode?: string;
   message?: string | null;
 }
 
-const { phone = '', message = null } = Astro.props;
+const { href = null, phone = '', countryCode = '', message = null } = Astro.props;
 
-const whatsappUrl = WhatsApp.link(phone, message ?? 'Hola, me gustaría información');
+const whatsappUrl =
+  href || WhatsApp.link(phone, message ?? 'Hola, me gustaría información', { countryCode });
 ---
 
+{whatsappUrl && (
 <div
   class="group fixed bottom-24 right-6 z-10 flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)]"
 >
@@ -43,6 +47,7 @@ const whatsappUrl = WhatsApp.link(phone, message ?? 'Hola, me gustaría informac
     <Whatsapp class="w-6 h-6 fill-current" />
   </a>
 </div>
+)}
 
 <style>
   @keyframes tooltipAutoFade {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sharedBannerBlockSchema, sharedVideoBlockSchema } from './blocks.schema';
 
 /**
  * `src/data/config/landing.json` — home page block list (`{ meta, blocks }`).
@@ -103,24 +104,7 @@ const recommendedBlockSchema = z
   })
   .strict();
 
-const bannerItemSchema = z
-  .object({
-    id: z.string(),
-    type: z.literal('banner'),
-    enabled: z.boolean().optional(),
-    /** Optional: `HomeMedia` falls back to the full-width layout. */
-    layout: z.string().optional(),
-    image_url: z.string(),
-    alt: z.string(),
-    title: z.string(),
-    description: z.string(),
-    min_height: z.string(),
-    cta_label: z.string().optional(),
-    cta_href: z.string().optional(),
-    cta_message: z.string().optional(),
-    cta_target: z.string().optional(),
-  })
-  .strict();
+const bannerItemSchema = sharedBannerBlockSchema;
 
 const flyerItemSchema = z
   .object({
@@ -130,24 +114,14 @@ const flyerItemSchema = z
     layout: z.string().optional(),
     image_url: z.string(),
     alt: z.string(),
+    aspect: z.enum(['16:9', '9:16', '1:1', '4:5']).optional(),
     href: z.string().optional(),
     message: z.string().optional(),
     target: z.string().optional(),
   })
   .strict();
 
-const videoItemSchema = z
-  .object({
-    id: z.string(),
-    type: z.literal('video'),
-    enabled: z.boolean().optional(),
-    layout: z.string().optional(),
-    provider: z.string(),
-    video_id: z.string(),
-    title: z.string(),
-    caption: z.string(),
-  })
-  .strict();
+const videoItemSchema = sharedVideoBlockSchema;
 
 const mediaItemSchema = z.discriminatedUnion('type', [
   bannerItemSchema,

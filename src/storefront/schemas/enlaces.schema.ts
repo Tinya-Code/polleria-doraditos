@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { sharedBannerBlockSchema, sharedVideoBlockSchema } from './blocks.schema';
 
 /**
- * `src/data/api/enlaces.json` — the `/enlaces` landing-of-links page
+ * `src/data/config/enlaces.json` — the `/enlaces` landing-of-links page
  * (`{ meta, blocks }`).
  *
  * Blocks are a discriminated union on `type`, mirroring the render switch in
@@ -34,21 +35,7 @@ const linkBlockSchema = z
   })
   .strict();
 
-const bannerBlockSchema = z
-  .object({
-    id: z.string(),
-    type: z.literal('banner'),
-    enabled: z.boolean().optional(),
-    title: z.string(),
-    description: z.string(),
-    /** `null` → text-only banner. */
-    image_url: z.string().nullable(),
-    accent: z.string(),
-    cta_label: z.string().optional(),
-    cta_href: z.string().optional(),
-    cta_message: z.string().optional(),
-  })
-  .strict();
+const bannerBlockSchema = sharedBannerBlockSchema;
 
 const productCarouselBlockSchema = z
   .object({
@@ -71,19 +58,7 @@ const productCarouselBlockSchema = z
   })
   .strict();
 
-const videoBlockSchema = z
-  .object({
-    id: z.string(),
-    type: z.literal('video'),
-    enabled: z.boolean().optional(),
-    title: z.string(),
-    provider: z.string(),
-    video_id: z.string(),
-    autoplay: z.boolean(),
-    muted: z.boolean(),
-    caption: z.string(),
-  })
-  .strict();
+const videoBlockSchema = sharedVideoBlockSchema;
 
 const dividerBlockSchema = z
   .object({

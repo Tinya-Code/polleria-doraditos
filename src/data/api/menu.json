@@ -18,7 +18,7 @@
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784819990/tinyafood/vfqf3exkwl7qnvqtmyd6.png",
                   "alt": "1 Pollo — Doraditos"
                 },
-                "price": 58.0,
+                "price": 58,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -33,7 +33,7 @@
                   "url": "/images/menu/pollo/Modifying_chicken_and_plate_shadows_cc51b768.webp",
                   "alt": "1/8 Pollo — Doraditos"
                 },
-                "price": 12.0,
+                "price": 12,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -48,7 +48,7 @@
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784873250/tinyafood/xkyaehyo99xnzallsuaz.png",
                   "alt": "1/4 Pollo — Doraditos"
                 },
-                "price": 17.0,
+                "price": 17,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -63,7 +63,7 @@
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784822646/tinyafood/rmuy1zxasnhxdjwjynxr.png",
                   "alt": "1/2 Pollo — Doraditos"
                 },
-                "price": 32.0,
+                "price": 32,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -88,12 +88,10 @@
                 "name": "Broaster Pecho",
                 "description": "",
                 "image": {
-
                   "url": "/images/frituras/Pollo_a_la_brasa_poster_a570dfb1.webp",
-
                   "alt": "Broaster Pecho — Doraditos"
                 },
-                "price": 15.0,
+                "price": 15,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -105,12 +103,10 @@
                 "name": "Broaster Pierna",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/frituras/broaster-pierna.webp",
-
                   "alt": "Broaster Pierna — Doraditos"
                 },
-                "price": 13.0,
+                "price": 13,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -122,12 +118,10 @@
                 "name": "Broaster Entrepierna",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/frituras/broster-entrepierna.webp",
-
                   "alt": "Broaster Entrepierna — Doraditos"
                 },
-                "price": 13.0,
+                "price": 13,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -139,12 +133,10 @@
                 "name": "Broaster a lo Mostro",
                 "description": "Chaufa + Papa y Ensalada",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784268883/tinyafood/aduigx7flgmrtlkicpcr.png",
-
                   "alt": "Broaster a lo Mostro — Doraditos"
                 },
-                "price": 17.0,
+                "price": 17,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": true,
@@ -156,12 +148,10 @@
                 "name": "Salchipapas",
                 "description": "",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784313280/tinyafood/xhnrh2i6a5a6a7ir3rvo.png",
-
                   "alt": "Salchipapas — Doraditos"
                 },
-                "price": 12.0,
+                "price": 12,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -173,12 +163,10 @@
                 "name": "Salchipollo de 1/4 (Pierna)",
                 "description": "1/4 Pollo + Salchicha + Papa + Ensalada",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784862238/tinyafood/qdlny6hrkrrmjc4ql15e.png",
-
                   "alt": "Salchipollo 1/4 — Doraditos"
                 },
-                "price": 22.0,
+                "price": 22,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -190,12 +178,10 @@
                 "name": "Salchipollo de 1/8 Pollo",
                 "description": "1/8 Pollo + Salchicha + Papa + Ensalada",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784862238/tinyafood/qdlny6hrkrrmjc4ql15e.png",
-
                   "alt": "Salchipollo 1/8 — Doraditos"
                 },
-                "price": 16.0,
+                "price": 16,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -223,7 +209,7 @@
                   "url": "/images/menu/platos-carta/lomo-saltado.webp",
                   "alt": "Lomo Saltado — Doraditos"
                 },
-                "price": 20.0,
+                "price": 20,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": true,
@@ -238,7 +224,7 @@
                   "url": "/images/menu/platos-carta/pollo-saltado.webp",
                   "alt": "Saltado de Pollo — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -253,7 +239,7 @@
                   "url": "/images/menu/platos-carta/tallarin-saltado.webp",
                   "alt": "Tallarín Saltado — Doraditos"
                 },
-                "price": 20.0,
+                "price": 20,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -268,7 +254,7 @@
                   "url": "/images/menu/platos-carta/tallarin-saltado-pollo.webp",
                   "alt": "Tallarín Saltado de Pollo — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -283,7 +269,7 @@
                   "url": "/images/menu/platos-carta/bistec-parrilla.webp",
                   "alt": "Bistec a la Parrilla — Doraditos"
                 },
-                "price": 20.0,
+                "price": 20,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -298,7 +284,7 @@
                   "url": "/images/menu/platos-carta/bisteck-a-lo-pobre.webp",
                   "alt": "Bistec a lo Pobre — Doraditos"
                 },
-                "price": 25.0,
+                "price": 25,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -313,7 +299,7 @@
                   "url": "/images/menu/platos-carta/churrasco.webp",
                   "alt": "Churrasco a la Parrilla — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -328,7 +314,7 @@
                   "url": "/images/menu/platos-carta/churrasco-pobre.webp",
                   "alt": "Churrasco a lo Pobre — Doraditos"
                 },
-                "price": 23.0,
+                "price": 23,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -343,7 +329,7 @@
                   "url": "/images/menu/platos-carta/chuleta.webp",
                   "alt": "Chuleta — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -358,7 +344,7 @@
                   "url": "/images/menu/platos-carta/pechuga-a-la-parilla.webp",
                   "alt": "Filete de Pechuga a la Parrilla — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -383,12 +369,10 @@
                 "name": "Mostro 1/4 Pollo",
                 "description": "Chaufa + Papa y Ensalada",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784274444/tinyafood/nvnlwmy2acjpm6eqjcct.png",
-
                   "alt": "Mostrito 1/4 Pollo — Doraditos"
                 },
-                "price": 18.0,
+                "price": 18,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": true,
@@ -400,12 +384,10 @@
                 "name": "Mostrito 1/8 Pollo",
                 "description": "Chaufa + Papa",
                 "image": {
-
                   "url": "https://res.cloudinary.com/dzdlyynhv/image/upload/v1784822113/tinyafood/aueqmepj6fl2oqtfgmyq.png",
-
                   "alt": "Mostrito 1/8 Pollo — Doraditos"
                 },
-                "price": 14.0,
+                "price": 14,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -420,7 +402,7 @@
                   "url": "/images/menu/chaufas/chaufa-pollo.webp",
                   "alt": "Chaufa de Pollo — Doraditos"
                 },
-                "price": 10.0,
+                "price": 10,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -435,7 +417,7 @@
                   "url": "/images/menu/chaufas/chaufa-carne.webp",
                   "alt": "Chaufa de Carne — Doraditos"
                 },
-                "price": 13.0,
+                "price": 13,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -450,7 +432,7 @@
                   "url": "/images/menu/chaufas/chaufa-mixto.webp",
                   "alt": "Chaufa Mixto — Doraditos"
                 },
-                "price": 13.0,
+                "price": 13,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -465,7 +447,7 @@
                   "url": "/images/menu/chaufas/aeropuerto-salvaje.webp",
                   "alt": "Chaufa Salvaje — Doraditos"
                 },
-                "price": 14.0,
+                "price": 14,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -477,12 +459,10 @@
                 "name": "Aeropuerto de Pollo",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/chaufas/Pollo_a_la_brasa_poster_a570dfb1 (1).webp",
-
                   "alt": "Aeropuerto de Pollo — Doraditos"
                 },
-                "price": 12.0,
+                "price": 12,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -494,12 +474,10 @@
                 "name": "Aeropuerto de Carne",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/chaufas/aeropuerto-carne.webp",
-
                   "alt": "Aeropuerto de Carne — Doraditos"
                 },
-                "price": 14.0,
+                "price": 14,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -511,12 +489,10 @@
                 "name": "Aeropuerto Mixto",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/chaufas/aeropuerto-mixto.webp",
-
                   "alt": "Aeropuerto Mixto — Doraditos"
                 },
-                "price": 14.0,
+                "price": 14,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -528,12 +504,10 @@
                 "name": "Aeropuerto Salvaje",
                 "description": "",
                 "image": {
-
                   "url": "/images/menu/chaufas/aeropuerto-salvaje.webp",
-
                   "alt": "Aeropuerto Salvaje — Doraditos"
                 },
-                "price": 14.0,
+                "price": 14,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -552,9 +526,6 @@
             "name": "BEBIDAS",
             "description": "Gaseosas, chicha y maracuyá",
             "block_id": "block-6",
-            "card": {
-              "flat-with-image": "product-card-bebidas"
-            },
             "products": [
               {
                 "id": "gaseosa-1-5l",
@@ -564,7 +535,7 @@
                   "url": "/images/menu/bebidas/2146463131 (2).webp",
                   "alt": "Gaseosa 1.5 Lt — Doraditos"
                 },
-                "price": 10.0,
+                "price": 10,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -579,7 +550,7 @@
                   "url": "/images/menu/bebidas/sku_inca_kola_1_5l_5443qjCIQQTs_main (1).webp",
                   "alt": "Gaseosa 1 Lt — Doraditos"
                 },
-                "price": 6.0,
+                "price": 6,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -594,7 +565,7 @@
                   "url": "/images/menu/bebidas/inca-cola.png",
                   "alt": "Gordita — Doraditos"
                 },
-                "price": 5.0,
+                "price": 5,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -624,7 +595,7 @@
                   "url": "/images/menu/bebidas/chicha-morada (1).webp",
                   "alt": "Chicha 1 Lt — Doraditos"
                 },
-                "price": 10.0,
+                "price": 10,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -639,7 +610,7 @@
                   "url": "/images/menu/bebidas/chicha-morada (1).webp",
                   "alt": "Chicha 1/2 Lt — Doraditos"
                 },
-                "price": 6.0,
+                "price": 6,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -669,7 +640,7 @@
                   "url": "/images/menu/bebidas/maracuya (1).webp",
                   "alt": "Maracuyá 1 Lt — Doraditos"
                 },
-                "price": 10.0,
+                "price": 10,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -684,7 +655,7 @@
                   "url": "/images/menu/bebidas/maracuya (1).webp",
                   "alt": "Maracuyá 1/2 Lt — Doraditos"
                 },
-                "price": 6.0,
+                "price": 6,
                 "price_range": null,
                 "qty_label": null,
                 "is_recommended": false,
@@ -708,8 +679,9 @@
               }
             ]
           }
-        ],              "range-with-image": "product-card",
-              "range-no-image": "product-card-row"
+        ],
+        "range-with-image": "product-card",
+        "range-no-image": "product-card-row"
       }
     ]
   }

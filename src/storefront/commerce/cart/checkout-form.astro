@@ -15,7 +15,7 @@ import Banknote from '../../icons/banknote.astro';
 import CreditCard from '../../icons/credit-card.astro';
 import MapPin from '../../icons/map-pin.astro';
 import Smartphone from '../../icons/smartphone.astro';
-import { OrderMessage } from '../../utils/whatsapp.js';
+import { OrderMessage, WhatsApp } from '../../utils/whatsapp.js';
 import { precio } from '../../utils/format.js';
 import type { RestaurantSettings } from '../../types/menu';
 
@@ -52,6 +52,10 @@ const PAYMENT_COLORS: Record<string, string> = {
 
 const fieldClass =
   'w-full font-body bg-gray-100 border border-primary/20 rounded-sm px-4 py-3 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-accent/40 ';
+const primaryWhatsapp = WhatsApp.getPrimaryContact(settings, { role: 'orders' });
+const checkoutWhatsappDigits = primaryWhatsapp?.e164Digits ?? '';
+const checkoutWhatsappTemplate =
+  primaryWhatsapp?.message_template ?? settings?.whatsapp?.message_template ?? '';
 ---
 
 <form
@@ -60,8 +64,8 @@ const fieldClass =
   data-charge-delivery={String(chargeDelivery)}
   data-delivery-fee={String(defaultFee)}
   data-zones={JSON.stringify(zones)}
-  data-whatsapp={settings?.whatsapp?.number ?? ''}
-  data-whatsapp-template={settings?.whatsapp?.message_template ?? ''}
+  data-whatsapp={checkoutWhatsappDigits}
+  data-whatsapp-template={checkoutWhatsappTemplate}
   class="space-y-4 p-2"
   novalidate
 >
@@ -208,7 +212,7 @@ const fieldClass =
 
 <script>
   import { cartService, ZONE_STORAGE_KEY } from '../../services/cart.service.js';
-  import { OrderMessage } from '../../utils/whatsapp.js';
+  import { OrderMessage, WhatsApp } from '../../utils/whatsapp.js';
   import { local } from '../../utils/local-storage.js';
 
   const STORAGE_KEYS = {

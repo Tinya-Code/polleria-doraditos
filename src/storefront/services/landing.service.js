@@ -19,6 +19,7 @@
  */
 import { buildHrefResolver } from './resolve-href.js';
 import { resolveParsedResource } from './menu.service.js';
+import { extractMenuProducts, hydrateMediaItem } from './blocks.service.js';
 
 /**
  * @typedef {Object} LandingMeta
@@ -71,11 +72,6 @@ export async function getLanding(settings, promotions = [], menuBlocks = []) {
     }
   }
 
-  const allRecommended = (menuBlocks ?? [])
-    .flatMap((b) => b.categories ?? [])
-    .flatMap((c) => c.products ?? [])
-    .filter((p) => p.is_recommended && !p.is_hidden);
-
   const blocks = rawBlocks
     .filter((b) => b.enabled !== false)
     .map((block) => {
@@ -102,15 +98,13 @@ export async function getLanding(settings, promotions = [], menuBlocks = []) {
 
       // 3. Recommended products hydration
       if (block.type === 'recommended') {
-        const max = block.max_items ?? 10;
-        let prods = allRecommended;
-        if (block.category_filter) {
-          const filter = block.category_filter.toLowerCase();
-          prods = prods.filter((p) => (p.category_name ?? '').toLowerCase().includes(filter));
-        }
         return {
           ...block,
-          _products: prods.slice(0, max),
+          _products: extractMenuProducts(menuBlocks, {
+            strategy: 'recommended',
+            categoryFilter: block.category_filter ?? null,
+            maxItems: block.max_items ?? 10,
+          }),
         };
       }
 
@@ -119,31 +113,16 @@ export async function getLanding(settings, promotions = [], menuBlocks = []) {
         const rawItems = Array.isArray(block.items) ? block.items : (config.media ?? []);
         const hydratedItems = rawItems
           .filter((item) => item.enabled !== false)
-          .map((item) => ({
-            ...item,
-            resolved_href: item.href ? resolve(item.href, item.message) : null,
-            resolved_cta_href: item.cta_href ? resolve(item.cta_href, item.cta_message) : null,
-          }));
+          .map((item) => hydrateMediaItem(item, resolve));
         return {
           ...block,
           _items: hydratedItems,
         };
       }
 
-      // 5. Standalone Banner block
-      if (block.type === 'banner') {
-        return {
-          ...block,
-          resolved_cta_href: block.cta_href ? resolve(block.cta_href, block.cta_message) : null,
-        };
-      }
-
-      // 6. Standalone Flyer block
-      if (block.type === 'flyer') {
-        return {
-          ...block,
-          resolved_href: block.href ? resolve(block.href, block.message) : null,
-        };
+      // 5. Standalone Banner / Flyer block
+      if (block.type === 'banner' || block.type === 'flyer') {
+        return hydrateMediaItem(block, resolve);
       }
 
       // 7. Nav cards hydration

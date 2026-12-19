@@ -1,40 +1,183 @@
 ---
 /**
- * DecorationRenderer — renders a collection of generic decoration items.
- *
- * Used inside MenuBlock decoration slots (left, right, extra) or standalone.
- * Configured via `src/data/api/theme.json` (`data.blocks[block-N]`).
+ * DecorationRenderer — renders decorative items inside MenuBlock slots.
+ * Supports independent mobile & desktop visibility (`show_mobile`, `show_desktop`)
+ * and positioning (`mobile`, `desktop`, plus flat desktop shorthand).
  */
-import type { DecorationItem } from '../../types/menu';
+import type {
+  DecorationAnchor,
+  DecorationItem,
+  DecorationPosition,
+} from '../../types/menu';
 
 interface Props {
+  blockId?: string;
+  itemIndices?: number[];
   items?: DecorationItem[];
+  defaultContainerClass?: string;
 }
 
-const { items = [] } = Astro.props;
+const { blockId, itemIndices, items = [], defaultContainerClass = '' } = Astro.props;
+const isDev = import.meta.env.DEV;
+
+type PositionableImage = DecorationPosition & {
+  mobile?: DecorationPosition;
+  desktop?: DecorationPosition;
+};
+
+function hasPos(pos?: DecorationPosition): boolean {
+  if (!pos) return false;
+  return (
+    pos.offset_x !== undefined ||
+    pos.offset_y !== undefined ||
+    pos.width !== undefined ||
+    pos.anchor !== undefined
+  );
+}
+
+function positionVars(
+  pos: DecorationPosition,
+  slot: string,
+  prefix: '' | 'md-',
+): string[] {
+  const parts: string[] = [];
+  const p = `--dec-${prefix}`;
+
+  if (pos.anchor === 'bottom') {
+    parts.push(`${p}top: auto`);
+    parts.push(`${p}bottom: ${pos.offset_y ?? 0}px`);
+    parts.push(`${p}translate: 0 0`);
+  } else if (pos.anchor === 'center') {
+    parts.push(`${p}top: calc(50% + ${pos.offset_y ?? 0}px)`);
+    parts.push(`${p}bottom: auto`);
+    parts.push(`${p}translate: 0 -50%`);
+  } else {
+    parts.push(`${p}top: ${pos.offset_y ?? 0}px`);
+    parts.push(`${p}bottom: auto`);
+    parts.push(`${p}translate: 0 0`);
+  }
+
+  if (slot === 'left') {
+    parts.push(`${p}left: ${pos.offset_x ?? 0}px`);
+    parts.push(`${p}right: auto`);
+  } else {
+    parts.push(`${p}left: auto`);
+    parts.push(`${p}right: ${pos.offset_x ?? 0}px`);
+  }
+
+  if (pos.width !== undefined) {
+    parts.push(`${p}w: ${pos.width}px`);
+  }
+
+  return parts;
+}
+
+function buildResponsiveStyle(
+  item: PositionableImage,
+  slot: string,
+): string | undefined {
+  const desktopPos: DecorationPosition | undefined = hasPos(item.desktop)
+    ? item.desktop
+    : hasPos(item)
+      ? {
+          anchor: item.anchor,
+          offset_x: item.offset_x,
+          offset_y: item.offset_y,
+          width: item.width,
+        }
+      : undefined;
+  const mobilePos: DecorationPosition | undefined = hasPos(item.mobile)
+    ? item.mobile
+    : desktopPos;
+
+  if (!desktopPos && !mobilePos) return undefined;
+
+  const vars: string[] = [];
+  if (mobilePos) vars.push(...positionVars(mobilePos, slot, ''));
+  if (desktopPos) vars.push(...positionVars(desktopPos, slot, 'md-'));
+  return vars.join('; ');
+}
+
+function visibilityClass(item: {
+  show_mobile?: boolean;
+  show_desktop?: boolean;
+}): string {
+  const mobile = item.show_mobile === true;
+  const desktop = item.show_desktop !== false;
+  if (mobile && desktop) return 'block';
+  if (mobile && !desktop) return 'block md:hidden';
+  if (!mobile && desktop) return 'hidden md:block';
+  return 'hidden';
+}
+
+function resolveContainerClass(
+  item: DecorationItem,
+  fallback: string,
+): string {
+  if (item.containerClass) return item.containerClass;
+  const vis = visibilityClass(item);
+  const base = (fallback || 'relative md:col-span-4 h-full')
+    .replace(/\bhidden\s+md:block\b/g, '')
+    .replace(/\bmd:block\b/g, '')
+    .replace(/\bhidden\b/g, '')
+    .trim();
+  const mobileMinH = item.show_mobile === true ? 'min-h-48 md:min-h-0' : '';
+  return [base, vis, mobileMinH].filter(Boolean).join(' ');
+}
 ---
 
 {
-  items.map((item) => {
+  items.map((item, i) => {
+    const origIdx = itemIndices?.[i] ?? i;
+    const studioContainerAttrs =
+      isDev && blockId
+        ? {
+            'data-studio-dec-container': `${blockId}:${origIdx}`,
+            'data-studio-slot': item.slot,
+          }
+        : {};
+    const studioImageAttrs =
+      isDev && blockId
+        ? {
+            'data-studio-dec': `${blockId}:${origIdx}`,
+            'data-studio-slot': item.slot,
+          }
+        : {};
+
     if (item.type === 'rail') {
       return (
         <div
-          class={item.containerClass ?? 'relative hidden md:block col-span-0 md:col-span-2 h-full'}
+          class={resolveContainerClass(
+            item,
+            defaultContainerClass || 'relative md:col-span-3 h-full',
+          )}
           data-maki-container
           data-rail-urls={JSON.stringify(item.items ?? [])}
+          {...studioContainerAttrs}
           {...item.attrs}
         />
       );
     }
 
     if (item.type === 'image') {
+      const style = buildResponsiveStyle(item, item.slot);
+      const imgClass =
+        item.class ??
+        (style
+          ? 'dec-positioned object-contain will-change-transform transition-transform duration-75 ease-out pointer-events-none select-none'
+          : 'w-full h-auto');
       return (
-        <div class={item.containerClass ?? 'relative md:block col-span-1 md:col-span-2 h-full'}>
+        <div
+          class={resolveContainerClass(item, defaultContainerClass)}
+          {...studioContainerAttrs}
+        >
           <img
             src={item.src}
             alt={item.alt ?? ''}
-            class={item.class ?? 'w-full h-auto'}
+            class={imgClass}
+            style={style}
             data-anim={item.animation}
+            {...studioImageAttrs}
             {...item.attrs}
           />
         </div>
@@ -43,15 +186,35 @@ const { items = [] } = Astro.props;
 
     if (item.type === 'group') {
       return (
-        <div class={item.containerClass ?? 'flex col-span-12'}>
-          {item.images.map((img) => (
-            <img
-              src={img.src}
-              alt={img.alt ?? ''}
-              class={img.class ?? 'h-full md:h-auto'}
-              data-anim={img.animation}
-            />
-          ))}
+        <div
+          class={resolveContainerClass(item, defaultContainerClass)}
+          {...studioContainerAttrs}
+        >
+          {item.images.map((img, lIdx) => {
+            const style = buildResponsiveStyle(img, item.slot);
+            const imgClass =
+              img.class ??
+              (style
+                ? 'dec-positioned object-contain will-change-transform transition-transform duration-75 ease-out pointer-events-none select-none'
+                : 'h-full md:h-auto');
+            const studioLayerAttrs =
+              isDev && blockId
+                ? {
+                    'data-studio-dec': `${blockId}:${origIdx}:${lIdx}`,
+                    'data-studio-slot': item.slot,
+                  }
+                : {};
+            return (
+              <img
+                src={img.src}
+                alt={img.alt ?? ''}
+                class={imgClass}
+                style={style}
+                data-anim={img.animation}
+                {...studioLayerAttrs}
+              />
+            );
+          })}
         </div>
       );
     }
@@ -59,3 +222,28 @@ const { items = [] } = Astro.props;
     return null;
   })
 }
+
+<style>
+  .dec-positioned {
+    position: absolute;
+    top: var(--dec-top, auto);
+    bottom: var(--dec-bottom, auto);
+    left: var(--dec-left, auto);
+    right: var(--dec-right, auto);
+    width: var(--dec-w, auto);
+    max-width: none;
+    height: auto;
+    translate: var(--dec-translate, 0 0);
+  }
+
+  @media (min-width: 768px) {
+    .dec-positioned {
+      top: var(--dec-md-top, var(--dec-top, auto));
+      bottom: var(--dec-md-bottom, var(--dec-bottom, auto));
+      left: var(--dec-md-left, var(--dec-left, auto));
+      right: var(--dec-md-right, var(--dec-right, auto));
+      width: var(--dec-md-w, var(--dec-w, auto));
+      translate: var(--dec-md-translate, var(--dec-translate, 0 0));
+    }
+  }
+</style>

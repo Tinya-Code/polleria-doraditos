@@ -18,13 +18,16 @@
 import TemplateComboCard from '../cards/template-combo-card.astro';
 import TemplateSectionTitle from '../template-section-title.astro';
 import Slider from '../../ui/slider.astro';
-import type { Combo } from '../../types/menu';
+import { CARD_GAPS, DESKTOP_COLS, MOBILE_COLS } from './layout-presets';
+import type { Combo, ComboCardDesign, OfferSectionConfig } from '../../types/menu';
 
 interface Props {
   combos?: Combo[];
   canOrder?: boolean;
   title?: string;
   description?: string;
+  cardDesign?: ComboCardDesign;
+  sectionConfig?: OfferSectionConfig;
 }
 
 const {
@@ -32,21 +35,48 @@ const {
   canOrder = true,
   title = 'Combos',
   description = 'Combos especiales para compartir',
+  cardDesign,
+  sectionConfig,
 } = Astro.props;
+
+const isEnabled = sectionConfig?.enabled !== false;
+const resolvedTitle = sectionConfig?.title ?? title;
+const resolvedDescription = sectionConfig?.description ?? description;
+const layout = sectionConfig?.layout ?? 'slider';
+const showArrows = sectionConfig?.show_arrows ?? true;
+const mobileCols = sectionConfig?.cols_mobile ?? 1;
+const desktopCols = sectionConfig?.cols_desktop ?? 3;
+const gap = sectionConfig?.gap ?? 'md';
+const gridClass = [
+  'grid',
+  MOBILE_COLS[mobileCols] ?? MOBILE_COLS[1],
+  DESKTOP_COLS[desktopCols] ?? DESKTOP_COLS[3],
+  CARD_GAPS[gap] ?? CARD_GAPS.md,
+].join(' ');
 ---
 
 {
-  combos.length > 0 && (
-    <section class="relative py-12 px-8">
-      <TemplateSectionTitle title={title} description={description} />
+  isEnabled && combos.length > 0 && (
+    <section class="relative py-12 px-8" data-offers-section="combos">
+      <TemplateSectionTitle title={resolvedTitle} description={resolvedDescription} />
 
-      <Slider showArrows={true}>
-        {combos.map((combo) => (
-          <div class="shrink-0 w-80 snap-start">
-            <TemplateComboCard combo={combo} canOrder={canOrder} />
-          </div>
-        ))}
-      </Slider>
+      {layout === 'grid' ? (
+        <div class={gridClass}>
+          {combos.map((combo) => (
+            <div class="min-w-0">
+              <TemplateComboCard combo={combo} canOrder={canOrder} cardDesign={cardDesign} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Slider showArrows={showArrows}>
+          {combos.map((combo) => (
+            <div class="shrink-0 w-80 snap-start">
+              <TemplateComboCard combo={combo} canOrder={canOrder} cardDesign={cardDesign} />
+            </div>
+          ))}
+        </Slider>
+      )}
     </section>
   )
 }

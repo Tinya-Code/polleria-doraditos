@@ -39,7 +39,7 @@ const tagline = meta.tagline || settings?.seo?.description || "";
 const logoUrl = meta.logo_url || theme?.brand?.logo_url || null;
 ---
 
-<Layout title="Enlaces" seo={settings?.seo}>
+<Layout title="Enlaces" seo={settings?.seo} settings={settings}>
   <div
     class="min-h-screen flex flex-col bg-secondary text-primary-text font-body selection:bg-primary selection:text-white"
   >

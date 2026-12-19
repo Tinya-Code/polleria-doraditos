@@ -216,8 +216,20 @@ function toV2Settings(payload) {
         lng: Number(payload.location_lng),
       },
       whatsapp: {
-        number: String(payload.whatsapp_number ?? ''),
         message_template: payload.whatsapp_message ?? null,
+        contacts: payload.whatsapp_number
+          ? [
+              {
+                id: 'pedidos',
+                label: 'Pedidos',
+                number: String(payload.whatsapp_number),
+                role: 'orders',
+                is_primary: true,
+                enabled: true,
+                message_template: payload.whatsapp_message ?? null,
+              },
+            ]
+          : [],
       },
       timezone: 'America/Lima',
       currency: 'PEN',

@@ -17,6 +17,8 @@ export {
 } from './settings.schema';
 
 export {
+  PRODUCT_CARD_DESIGNS,
+  PRODUCT_CARD_STATES,
   menuBlockSchema,
   menuCategorySchema,
   menuDataSchema,
@@ -27,6 +29,8 @@ export {
 } from './menu.schema';
 
 export {
+  COMBO_CARD_DESIGNS,
+  PROMOTION_CARD_DESIGNS,
   combosFileSchema,
   comboSchema,
   promotionSchema,

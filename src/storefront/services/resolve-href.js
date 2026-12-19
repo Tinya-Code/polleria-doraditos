@@ -16,7 +16,7 @@
 import { WhatsApp } from '../utils/whatsapp.js';
 
 export function buildHrefResolver(settings) {
-  const whatsappNumber = settings?.whatsapp?.number ?? settings?.phone ?? '';
+  const primaryContact = WhatsApp.getPrimaryContact(settings);
   const defaultMessage = settings?.whatsapp?.message_template ?? '';
 
   return function resolve(alias, ctaMessage) {
@@ -29,8 +29,8 @@ export function buildHrefResolver(settings) {
 
     switch (alias) {
       case 'whatsapp':
-        return whatsappNumber
-          ? WhatsApp.link(whatsappNumber, ctaMessage ?? defaultMessage)
+        return primaryContact
+          ? WhatsApp.linkForContact(primaryContact, ctaMessage ?? defaultMessage)
           : null;
       case 'instagram':
         return settings?.social_media?.instagram ?? null;

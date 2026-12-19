@@ -8,14 +8,14 @@ import { entryLabel } from './entry-label.js';
 
 export class WhatsApp {
   /**
-   * Storefront country code: `wa.me` expects the international number with
-   * no `+`, so this is the one place the prefix lives.
+   * Default calling code prefix (empty so no country is hardcoded globally).
+   * Always prefer explicit `contact.country_code` from `settings.whatsapp.contacts`.
    * @type {string}
    */
-  static COUNTRY_CODE = '51';
+  static COUNTRY_CODE = '';
 
   /**
-   * Strip everything that is not a digit from a phone number.
+   * Strip everything that is not a digit from a phone number or calling code.
    * @param {string | number} phone
    * @returns {string}
    */
@@ -24,23 +24,148 @@ export class WhatsApp {
   }
 
   /**
+   * Normalize a phone number + optional country calling code into E.164 digits
+   * (no `+`, ready for `https://wa.me/<digits>`).
+   * - If `number` already starts with `+`, its own digits are trusted as E.164.
+   * - Otherwise, `countryCode` is prepended when provided and not already prefixed.
+   * @param {string | number} number
+   * @param {string | number} [countryCode]
+   * @returns {string}
+   */
+  static e164Digits(number, countryCode = WhatsApp.COUNTRY_CODE) {
+    const raw = String(number ?? '').trim();
+    const numDigits = WhatsApp.digits(raw);
+    if (!numDigits) return '';
+    if (raw.startsWith('+')) return numDigits;
+
+    const ccDigits = WhatsApp.digits(countryCode);
+    if (!ccDigits) return numDigits;
+    return numDigits.startsWith(ccDigits) ? numDigits : `${ccDigits}${numDigits}`;
+  }
+
+  /**
+   * Human-readable international phone string (e.g. `"+51 919750931"`).
+   * @param {string | number} number
+   * @param {string | number} [countryCode]
+   * @returns {string}
+   */
+  static formatDisplay(number, countryCode = '') {
+    const raw = String(number ?? '').trim();
+    const ccDigits = WhatsApp.digits(countryCode);
+    const numDigits = WhatsApp.digits(raw);
+    if (!numDigits) return '';
+    if (ccDigits && !raw.startsWith('+')) return `+${ccDigits} ${numDigits}`;
+    return raw.startsWith('+') ? raw : `+${numDigits}`;
+  }
+
+  /**
+   * Normalize one contact record from `settings.whatsapp.contacts[]`.
+   * @param {any} raw
+   * @param {string | null} [defaultTemplate]
+   */
+  static normalizeContact(raw, defaultTemplate = '') {
+    const country_code = WhatsApp.digits(raw?.country_code ?? '');
+    const number = String(raw?.number ?? '').trim();
+    const e164Digits = WhatsApp.e164Digits(number, country_code);
+    const displayNumber = WhatsApp.formatDisplay(number, country_code);
+    return {
+      id: raw?.id || (e164Digits ? `wa-${e164Digits}` : 'wa-contact'),
+      label: String(raw?.label ?? 'WhatsApp'),
+      country_code,
+      number,
+      e164Digits,
+      displayNumber,
+      description: raw?.description ?? null,
+      role: raw?.role ?? 'general',
+      is_primary: raw?.is_primary === true,
+      enabled: raw?.enabled !== false,
+      message_template: raw?.message_template ?? defaultTemplate ?? '',
+    };
+  }
+
+  /**
+   * Return normalized, enabled WhatsApp contacts from `settings`.
+   * Falls back to legacy `settings.whatsapp.number` / `settings.phone` only when
+   * `contacts` is absent or empty.
+   * @param {any} settings
+   * @param {{ role?: 'orders' | 'support' | 'general' }} [options]
+   */
+  static getContacts(settings, { role } = {}) {
+    const whatsapp = settings?.whatsapp ?? {};
+    const defaultTemplate = whatsapp.message_template ?? '';
+    const rawContacts = Array.isArray(whatsapp.contacts) ? whatsapp.contacts : [];
+
+    let list = rawContacts
+      .map((c) => WhatsApp.normalizeContact(c, defaultTemplate))
+      .filter((c) => c.enabled && Boolean(c.e164Digits));
+
+    if (list.length === 0) {
+      const legacyNumber = whatsapp.number || settings?.phone || '';
+      if (legacyNumber) {
+        const fallback = WhatsApp.normalizeContact(
+          {
+            id: 'default',
+            label: 'WhatsApp',
+            country_code: '',
+            number: legacyNumber,
+            role: 'general',
+            is_primary: true,
+            enabled: true,
+          },
+          defaultTemplate,
+        );
+        if (fallback.e164Digits) list = [fallback];
+      }
+    }
+
+    if (role) {
+      const matched = list.filter((c) => c.role === role || c.role === 'general');
+      if (matched.length > 0) return matched;
+    }
+
+    return list;
+  }
+
+  /**
+   * Pick the primary enabled WhatsApp contact (matching `role` when possible).
+   * @param {any} settings
+   * @param {{ role?: 'orders' | 'support' | 'general' }} [options]
+   */
+  static getPrimaryContact(settings, options = {}) {
+    const list = WhatsApp.getContacts(settings, options);
+    if (list.length === 0) return null;
+    if (options.role) {
+      const rolePrimary = list.find((c) => c.role === options.role && c.is_primary);
+      if (rolePrimary) return rolePrimary;
+    }
+    return list.find((c) => c.is_primary) ?? list[0];
+  }
+
+  /**
+   * Build a wa.me URL for a normalized contact object.
+   * @param {{ e164Digits?: string; number?: string; country_code?: string; message_template?: string | null } | null} contact
+   * @param {string | null} [message]
+   * @returns {string}
+   */
+  static linkForContact(contact, message = null) {
+    if (!contact) return '';
+    const digits = contact.e164Digits || WhatsApp.e164Digits(contact.number, contact.country_code);
+    if (!digits) return '';
+    const text = message ?? contact.message_template ?? '';
+    const base = `https://wa.me/${digits}`;
+    return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+  }
+
+  /**
    * Build a wa.me URL.
    *
-   * @param {string} phone        Number as stored in the settings.
+   * @param {string} phone        Number (local with `countryCode`, or full E.164 with `+`).
    * @param {string} message      Plain text; it is URL encoded automatically.
    * @param {{ countryCode?: string }} [options]
-   *        Defaults to `COUNTRY_CODE` (`51`); the prefix is applied only when
-   *        the number does not already start with it (keeps already-qualified
-   *        numbers untouched).
    * @returns {string}
    */
   static link(phone, message, { countryCode = WhatsApp.COUNTRY_CODE } = {}) {
-    let digits = WhatsApp.digits(phone);
-
-    if (countryCode && !digits.startsWith(countryCode)) {
-      digits = `${countryCode}${digits}`;
-    }
-
+    const digits = WhatsApp.e164Digits(phone, countryCode);
     if (!digits) return '';
 
     const base = `https://wa.me/${digits}`;

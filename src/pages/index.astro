@@ -2,11 +2,12 @@
 /**
  * Landing page (`src/pages/index.astro`, route `/`).
  *
- * Fully driven by `src/data/api/landing.json` via `getLanding()`,
+ * Fully driven by `src/data/config/landing.json` via `getLanding()`,
  * in the same declarative, polymorphic block architecture as `src/pages/enlaces.astro`.
  *
  * Supported block types in landing.json:
  *   - "hero"         — Hero header with open badge and dual CTAs
+ *   - "promotions"   — Promotions cards grid
  *   - "recommended"  — Horizontal scroll of recommended dishes
  *   - "media"        — Heterogeneous grid of banners / flyers / videos
  *   - "banner"       — Standalone banner
@@ -23,6 +24,7 @@ import FlyerModal from '../storefront/ui/flyer-modal.astro';
 import WhatsAppContacts from '../storefront/ui/whatsapp-contacts.astro';
 
 import HomeHero from '../storefront/home/home-hero.astro';
+import HomePromotions from '../storefront/home/home-promotions.astro';
 import HomeRecommended from '../storefront/home/home-recommended.astro';
 import HomeMedia from '../storefront/home/home-media.astro';
 import HomeNavCards from '../storefront/home/home-nav-cards.astro';
@@ -47,7 +49,7 @@ const { meta, blocks } = await getLanding(settings, promotions, menuBlocks);
 
 const restaurantName = meta.title || restaurant?.name || settings?.seo?.site_name || settings?.name || '';
 const tagline = meta.tagline || settings?.seo?.description || '';
-const siteTitle = settings?.seo?.title ?? `${restaurantName} — Pizzas a domicilio en Lima`;
+const siteTitle = settings?.seo?.title ?? restaurantName;
 
 // Initial open/closed state — computed at build time and corrected on the
 // client against the visitor's clock (home-hero re-reads the embedded
@@ -68,13 +70,13 @@ const openLabel = todayHours?.open && todayHours?.close
 const hoursJson =
   rawHours === undefined ? null : JSON.stringify(rawHours).replace(/</g, '\\u003c');
 
-// WhatsApp link
-const whatsappNumber = settings?.whatsapp?.number ?? restaurant?.phone ?? '';
-const whatsappMsg = settings?.whatsapp?.message_template ?? 'Hola, quiero hacer un pedido 🍱';
-const whatsappUrl = whatsappNumber ? WhatsApp.link(whatsappNumber, whatsappMsg) : null;
+// WhatsApp link resolved from the primary contact in settings.whatsapp.contacts[]
+const primaryWhatsapp = WhatsApp.getPrimaryContact(settings);
+const whatsappMsg = settings?.whatsapp?.message_template ?? 'Hola, quiero hacer un pedido';
+const whatsappUrl = primaryWhatsapp ? WhatsApp.linkForContact(primaryWhatsapp, whatsappMsg) : null;
 ---
 
-<Layout title={siteTitle} seo={settings?.seo}>
+<Layout title={siteTitle} seo={settings?.seo} settings={settings}>
   <div class="min-h-screen flex flex-col bg-secondary text-primary-text font-body selection:bg-primary selection:text-white">
     <SiteHeader restaurant={restaurant} settings={settings} theme={theme} />
 
@@ -89,6 +91,13 @@ const whatsappUrl = whatsappNumber ? WhatsApp.link(whatsappNumber, whatsappMsg) 
                 tagline={tagline}
                 isOpen={isOpen}
                 openLabel={openLabel}
+                whatsappUrl={whatsappUrl}
+              />
+            );
+          case 'promotions':
+            return (
+              <HomePromotions
+                block={block}
                 whatsappUrl={whatsappUrl}
               />
             );

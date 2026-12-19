@@ -14,16 +14,17 @@
  * reference it from any promotion's `card` in promotions.json).
  */
 import { PROMOTION_CARD_REGISTRY, DEFAULT_PROMOTION_CARD_DESIGN } from './registry';
-import type { Promotion } from '../../types/menu';
+import type { Promotion, PromotionCardDesign } from '../../types/menu';
 
 interface Props {
   promotion: Promotion;
   canOrder?: boolean;
+  cardDesign?: PromotionCardDesign;
 }
 
-const { promotion, canOrder = true } = Astro.props;
+const { promotion, canOrder = true, cardDesign } = Astro.props;
 
-const designKey = promotion.card ?? DEFAULT_PROMOTION_CARD_DESIGN;
+const designKey = cardDesign ?? promotion.card ?? DEFAULT_PROMOTION_CARD_DESIGN;
 const Design = PROMOTION_CARD_REGISTRY[designKey];
 ---
 

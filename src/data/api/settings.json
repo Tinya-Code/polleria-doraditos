@@ -5,10 +5,19 @@
     "address": "Av. Manchay, Pachacamac - Curva de Motocross",
     "geo": { "lat": -12.10015634576697, "lng": -76.8758455094997 },
     "whatsapp": {
-      "number": "+51 919 750 931",
       "message_template": "Hola, quiero pedir:",
       "contacts": [
-        { "label": "Pedidos", "number": "+51 919 750 931", "description": "Pide tu pollo a la brasa" }
+        {
+          "id": "pedidos",
+          "label": "Pedidos",
+          "country_code": "51",
+          "number": "919750931",
+          "description": "Pide tu pollo a la brasa",
+          "role": "orders",
+          "is_primary": true,
+          "enabled": true,
+          "message_template": null
+        }
       ]
     },
     "timezone": "America/Lima",
@@ -44,18 +53,9 @@
     "seo": {
       "site_name": "Pollería Doraditos",
       "title": "Pollería Doraditos — Pollo a la Brasa Delivery en Lima",
-      "title_template": "%s | Pollería Doraditos",
       "description": "El mejor pollo a la brasa de Lima con delivery a domicilio. Combos familiares y promociones.",
       "keywords": ["pollo a la brasa", "pollería lima", "delivery de pollo", "combos familiares"],
-      "og_image": "/images/logo-polleria-doraditos.png",
-      "twitter_card": "summary_large_image",
-      "locale": "es_PE",
-      "canonical_url": null,
-      "json_ld": {
-        "@type": "Restaurant",
-        "servesCuisine": "Peruvian",
-        "priceRange": "$$"
-      }
+      "og_image": "/images/logo-polleria-doraditos.png"
     }
   }
 }

@@ -73,9 +73,9 @@ const showName = theme?.header?.layout?.show_name ?? true;
  * `wa.me` URL for `whatsapp` header actions — derived from the business
  * config, never from `theme.json`. `null` → such an action renders nothing.
  */
-const whatsappNumber = settings?.whatsapp?.number ?? restaurant?.phone ?? "";
-const whatsappUrl = whatsappNumber
-  ? WhatsApp.link(whatsappNumber, settings?.whatsapp?.message_template ?? "")
+const primaryWhatsapp = WhatsApp.getPrimaryContact(settings);
+const whatsappUrl = primaryWhatsapp
+  ? WhatsApp.linkForContact(primaryWhatsapp, settings?.whatsapp?.message_template ?? "")
   : null;
 
 const hasCoordinates =

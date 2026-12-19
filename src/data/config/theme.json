@@ -5,7 +5,9 @@
       "header_bg": "/images/fondoheader.png",
       "footer_bg": null
     },
-    "brand": { "logo_url": "/images/logo-polleria-doraditos.png" },
+    "brand": {
+      "logo_url": "/images/logo-polleria-doraditos.png"
+    },
     "share": {
       "title": "Pollería Doraditos",
       "text": "¡El mejor pollo a la brasa de Lima! 🍗",
@@ -13,7 +15,10 @@
       "button_title": "Compartir este menú"
     },
     "header": {
-      "layout": { "logo_position": "left", "show_name": true },
+      "layout": {
+        "logo_position": "left",
+        "show_name": true
+      },
       "actions": [
         {
           "type": "link",
@@ -22,43 +27,142 @@
           "title": "Ver galería de fotos",
           "icon": "images"
         },
-        { "type": "share" }
+        {
+          "type": "share"
+        }
       ]
     },
+    "cards": {
+      "combo": "combo-card-pizza",
+      "promotion": "promotion-card-pizza",
+      "default_product": {
+        "flat-with-image": "product-row",
+        "flat-no-image": "product-row",
+        "range-with-image": "product-card",
+        "range-no-image": "product-card"
+      },
+      "blocks": {
+        "block-6": {
+          "flat-with-image": "product-card-bebidas"
+        }
+      }
+    },
+    "menu": {
+      "default_layout": {
+        "preset": "full",
+        "cols_mobile": 2,
+        "cols_desktop": 4,
+        "gap": "md"
+      }
+    },
     "blocks": {
-      "block-1": [
-        {
-          "slot": "left",
-          "type": "group",
-          "containerClass": "justify-between flex col-span-12 h-60 md:col-span-12 md:h-full ",
-          "images": [
-            {
-              "src": "/images/decorators/frituras-papas-fritas-mobile.webp",
-              "alt": "Alitas Fondo",
-              "class": "h-full md:h-auto w-80 md:w-auto md:absolute top-40 -right-20"
-            },
-            {
-              "src": "/images/menu/frituras/pollo-broaster-pecho.webp",
-              "alt": "Alitas 2 Fondo",
-              "class": "h-full md:h-90  md:w-auto md:absolute bottom-40 -right-20"
-            }
-          ]
-        }
-      ],
-      "block-3": [
-        {
-          "slot": "right",
-          "type": "image",
-          "src": "/images/decorators/wok-saltado.webp",
-          "alt": "Barco Decoración",
-          "containerClass": "relative block col-span-1 md:col-span-2 h-full",
-          "class": "absolute top-0 -right-28 md:-right-48 min-w-[300px] md:min-w-[400px] object-contain will-change-transform transition-transform duration-75 ease-out",
-          "animation": "parallax",
-          "attrs": {
-            "data-barco": ""
+      "block-1": {
+        "preset": "decor-right",
+        "cols_mobile": 2,
+        "cols_desktop": 3,
+        "gap": "lg",
+        "decorations": [
+          {
+            "slot": "right",
+            "type": "group",
+            "show_mobile": true,
+            "show_desktop": true,
+            "images": [
+              {
+                "src": "/images/decorators/frituras-papas-fritas-mobile.webp",
+                "alt": "Alitas Fondo",
+                "mobile": {
+                  "anchor": "top",
+                  "offset_x": 0,
+                  "offset_y": 0,
+                  "width": 350
+                },
+                "desktop": {
+                  "anchor": "top",
+                  "offset_x": 4,
+                  "offset_y": 64,
+                  "width": 380
+                }
+              },
+              {
+                "src": "/images/menu/frituras/pollo-broaster-pecho.webp",
+                "alt": "Alitas 2 Fondo",
+                "mobile": {
+                  "anchor": "top",
+                  "offset_x": 363,
+                  "offset_y": 0,
+                  "width": 308
+                },
+                "desktop": {
+                  "anchor": "bottom",
+                  "offset_x": -10,
+                  "offset_y": 63,
+                  "width": 392
+                }
+              }
+            ]
           }
-        }
-      ]
+        ]
+      },
+      "block-2": {
+        "preset": "full",
+        "cols_mobile": 2,
+        "cols_desktop": 4,
+        "gap": "lg"
+      },
+      "block-3": {
+        "preset": "decor-right-wide",
+        "cols_mobile": 2,
+        "cols_desktop": 3,
+        "gap": "lg",
+        "decorations": [
+          {
+            "slot": "right",
+            "type": "image",
+            "src": "/images/decorators/wok-saltado.webp",
+            "alt": "Wok Saltado Decoración",
+            "animation": "parallax",
+            "show_mobile": false,
+            "show_desktop": true,
+            "mobile": {
+              "anchor": "top",
+              "offset_x": -60,
+              "offset_y": 0,
+              "width": 220
+            },
+            "desktop": {
+              "anchor": "top",
+              "offset_x": -68,
+              "offset_y": 4,
+              "width": 360
+            }
+          }
+        ]
+      },
+      "block-4": {
+        "preset": "full",
+        "cols_mobile": 2,
+        "cols_desktop": 4,
+        "gap": "lg"
+      },
+      "block-5": {
+        "preset": "centered",
+        "cols_mobile": 2,
+        "cols_desktop": 3,
+        "gap": "lg"
+      },
+      "block-6": {
+        "preset": "full",
+        "cols_mobile": 2,
+        "cols_desktop": 5,
+        "gap": "md"
+      },
+      "block-7": {
+        "preset": "split-extra",
+        "cols_mobile": 2,
+        "cols_desktop": 1,
+        "gap": "lg"
+      }
     }
   }
 }
