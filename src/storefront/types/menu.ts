@@ -177,8 +177,14 @@ export interface MenuDefaultLayout {
   gap?: 'sm' | 'md' | 'lg';
 }
 
-export interface MenuBlockLayoutConfig extends MenuDefaultLayout {
+export interface CategoryBlockLayoutConfig extends MenuDefaultLayout {
   decorations?: DecorationItem[];
+}
+
+export interface MenuBlockLayoutConfig extends MenuDefaultLayout {
+  category_gap?: 'sm' | 'md' | 'lg';
+  decorations?: DecorationItem[];
+  categories?: Record<string, CategoryBlockLayoutConfig>;
 }
 
 export interface DecorationPosition {
@@ -287,6 +293,7 @@ export interface Theme {
   page: {
     background: string;
     header_bg?: string | null;
+    header_bg_mobile?: string | null;
     footer_bg?: string | null;
   };
   brand: {

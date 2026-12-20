@@ -9,55 +9,55 @@ import './studio.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Visual Studio — Local Dev</title>
   </head>
-  <body class="h-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased">
+  <body class="h-screen overflow-hidden bg-plum-deep text-warm antialiased">
     <div class="flex h-full flex-col">
       <!-- Top Bar -->
-      <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-900 px-4">
+      <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-plum-border bg-plum px-4 shadow-lg">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-bold">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/20 text-accent border border-accent/50 text-xs font-bold">
             VS
           </div>
           <div class="min-w-0">
-            <h1 class="text-sm font-semibold text-zinc-100 leading-tight truncate">
+            <h1 class="text-sm font-semibold text-warm leading-tight truncate">
               Visual Studio
             </h1>
-            <p class="text-[11px] text-zinc-400 leading-tight truncate">
+            <p class="text-[11px] text-lavender leading-tight truncate">
               Solo dev local · 0 KB en producción
             </p>
           </div>
         </div>
 
         <!-- Route Switcher -->
-        <div class="hidden md:flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
-          <button type="button" data-route="/" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Landing (/)</button>
-          <button type="button" data-route="/menu" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium bg-zinc-800 text-zinc-100 transition-colors">Menú (/menu)</button>
-          <button type="button" data-route="/enlaces" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Enlaces</button>
-          <button type="button" data-route="/galeria" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors">Galería</button>
+        <div class="hidden md:flex items-center gap-1 rounded-lg border border-plum-border bg-plum-deep p-1">
+          <button type="button" data-route="/" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-lavender hover:text-warm transition-colors">Landing (/)</button>
+          <button type="button" data-route="/menu" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium bg-brand text-warm transition-colors cursor-pointer">Menú (/menu)</button>
+          <button type="button" data-route="/enlaces" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-lavender hover:text-warm transition-colors">Enlaces</button>
+          <button type="button" data-route="/galeria" class="route-btn rounded-md px-2.5 py-1 text-xs font-medium text-lavender hover:text-warm transition-colors">Galería</button>
         </div>
 
         <!-- Viewport & Save Actions -->
         <div class="flex items-center gap-2 shrink-0">
-          <div class="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
-            <button type="button" data-vp="100%" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium bg-zinc-800 text-amber-300 cursor-pointer">Desktop</button>
-            <button type="button" data-vp="768px" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer">Tablet</button>
-            <button type="button" data-vp="390px" data-vpmode="mobile" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-100 cursor-pointer">Mobile</button>
+          <div class="flex items-center gap-1 rounded-lg border border-plum-border bg-plum-deep p-1">
+            <button type="button" data-vp="100%" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium bg-accent/20 text-accent border border-accent/40 cursor-pointer">Desktop</button>
+            <button type="button" data-vp="768px" data-vpmode="desktop" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-lavender hover:text-warm cursor-pointer">Tablet</button>
+            <button type="button" data-vp="390px" data-vpmode="mobile" class="vp-btn rounded-md px-2 py-1 text-[11px] font-medium text-lavender hover:text-warm cursor-pointer">Mobile</button>
           </div>
-          <button type="button" id="canvas-toggle" class="hidden sm:inline-flex items-center gap-1 rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer" title="Arrastrar y redimensionar decoraciones directo en la vista previa">
+          <button type="button" id="canvas-toggle" class="hidden sm:inline-flex items-center gap-1 rounded-lg border border-accent/70 bg-accent/20 px-2.5 py-1.5 text-[11px] font-semibold text-accent hover:bg-accent/30 transition-colors cursor-pointer" title="Arrastrar y redimensionar decoraciones directo en la vista previa">
             Canvas ON
           </button>
-          <button type="button" id="sync-api-btn" class="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer" title="Actualizar snapshot local de la API en .astro/dev-api-cache.json">
+          <button type="button" id="sync-api-btn" class="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-plum-border bg-plum-mid px-2.5 py-1.5 text-[11px] font-medium text-warm hover:bg-brand/30 transition-colors cursor-pointer" title="Actualizar snapshot local de la API en .astro/dev-api-cache.json">
             <span id="api-cache-label">Sincronizar API</span>
           </button>
-          <span id="status-badge" class="hidden sm:inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+          <span id="status-badge" class="hidden sm:inline-flex items-center rounded-full border border-plum-border bg-plum-mid px-2.5 py-1 text-[11px] font-medium text-warm/90">
             Cargando…
           </span>
-          <button type="button" id="discard-btn" class="hidden rounded-lg border border-red-500/40 bg-red-950/60 px-2.5 py-1.5 text-xs font-medium text-red-200 hover:bg-red-900/70 transition-colors cursor-pointer" title="Descartar cambios en memoria y volver al JSON guardado en disco">
+          <button type="button" id="discard-btn" class="hidden rounded-lg border border-coral/60 bg-coral/15 px-2.5 py-1.5 text-xs font-medium text-warm hover:bg-coral/35 transition-colors cursor-pointer" title="Descartar cambios en memoria y volver al JSON guardado en disco">
             Descartar
           </button>
-          <button type="button" id="reload-preview" class="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer">
+          <button type="button" id="reload-preview" class="rounded-lg border border-plum-border bg-plum-mid px-2.5 py-1.5 text-xs font-medium text-warm hover:bg-brand/30 transition-colors cursor-pointer">
             Recargar
           </button>
-          <button type="button" id="save-btn" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40 transition-colors cursor-pointer">
+          <button type="button" id="save-btn" class="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-plum-deep hover:bg-accent-soft disabled:opacity-40 transition-colors cursor-pointer">
             Guardar <span class="hidden sm:inline opacity-70 font-normal ml-0.5">⌘S</span>
           </button>
         </div>
@@ -66,35 +66,35 @@ import './studio.css';
       <!-- Main Workspace -->
       <div class="flex flex-1 min-h-0">
         <!-- Left Editor Panel -->
-        <aside class="flex w-full sm:w-[460px] shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/80 min-h-0">
+        <aside class="flex w-full sm:w-[460px] shrink-0 flex-col border-r border-plum-border bg-plum-mid min-h-0">
           <!-- Primary Tabs -->
-          <nav class="grid grid-cols-4 border-b border-zinc-800 bg-zinc-900 text-[11px] font-semibold">
-            <button type="button" data-tab="theme" class="tab-btn border-b-2 border-amber-500 py-3 text-amber-400 transition-colors cursor-pointer">
+          <nav class="grid grid-cols-4 border-b border-plum-border bg-plum text-[11px] font-semibold">
+            <button type="button" data-tab="theme" class="tab-btn border-b-2 border-brand bg-brand/15 py-3 text-warm transition-colors cursor-pointer">
               Tema & Menú
             </button>
-            <button type="button" data-tab="landing" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+            <button type="button" data-tab="landing" class="tab-btn border-b-2 border-transparent py-3 text-lavender hover:text-warm transition-colors cursor-pointer">
               Landing
             </button>
-            <button type="button" data-tab="enlaces" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+            <button type="button" data-tab="enlaces" class="tab-btn border-b-2 border-transparent py-3 text-lavender hover:text-warm transition-colors cursor-pointer">
               Enlaces
             </button>
-            <button type="button" data-tab="files" class="tab-btn border-b-2 border-transparent py-3 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+            <button type="button" data-tab="files" class="tab-btn border-b-2 border-transparent py-3 text-lavender hover:text-warm transition-colors cursor-pointer">
               Archivos
             </button>
           </nav>
 
-          <div id="error-box" class="hidden m-3 rounded-lg border border-red-500/40 bg-red-950/70 p-3 text-xs text-red-200 whitespace-pre-wrap"></div>
+          <div id="error-box" class="hidden m-3 rounded-lg border border-coral/60 bg-coral/20 p-3 text-xs text-warm whitespace-pre-wrap"></div>
 
           <div id="editor-body" class="flex-1 overflow-y-auto p-3.5 space-y-3">
-            <p class="text-xs text-zinc-400">Cargando configuración local…</p>
+            <p class="text-xs text-lavender">Cargando configuración local…</p>
           </div>
         </aside>
 
         <!-- Right Live Preview (Double-Buffered) -->
-        <main class="hidden sm:flex flex-1 min-w-0 flex-col bg-zinc-950 p-3.5 overflow-hidden items-center justify-center">
-          <div id="preview-shell" class="relative w-full h-full max-w-full rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl overflow-hidden transition-[width] duration-200">
-            <iframe id="preview-frame-a" src="/menu" class="absolute inset-0 w-full h-full bg-zinc-950 z-10 opacity-100 transition-opacity duration-150" title="Vista previa en vivo"></iframe>
-            <iframe id="preview-frame-b" src="about:blank" class="absolute inset-0 w-full h-full bg-zinc-950 z-0 opacity-0 pointer-events-none transition-opacity duration-150" title="Vista previa buffer"></iframe>
+        <main class="hidden sm:flex flex-1 min-w-0 flex-col bg-plum-deep p-3.5 overflow-hidden items-center justify-center">
+          <div id="preview-shell" class="relative w-full h-full max-w-full rounded-xl border border-plum-border bg-plum shadow-2xl overflow-hidden transition-[width] duration-200">
+            <iframe id="preview-frame-a" src="/menu" class="absolute inset-0 w-full h-full bg-plum-deep z-10 opacity-100 transition-opacity duration-150" title="Vista previa en vivo"></iframe>
+            <iframe id="preview-frame-b" src="about:blank" class="absolute inset-0 w-full h-full bg-plum-deep z-0 opacity-0 pointer-events-none transition-opacity duration-150" title="Vista previa buffer"></iframe>
           </div>
         </main>
       </div>
@@ -102,13 +102,13 @@ import './studio.css';
 
     <!-- Shared Asset Picker Modal -->
     <div id="asset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div class="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl">
-        <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
+      <div class="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-plum-border bg-plum shadow-2xl">
+        <div class="flex items-center justify-between border-b border-plum-border px-5 py-3.5">
           <div>
-            <h2 class="text-sm font-semibold text-zinc-100">Biblioteca de archivos (`public/images/`)</h2>
-            <p class="text-xs text-zinc-400">Seleccioná un archivo existente, creá carpetas o subí uno nuevo.</p>
+            <h2 class="text-sm font-semibold text-warm">Biblioteca de archivos (`public/images/`)</h2>
+            <p class="text-xs text-lavender">Seleccioná un archivo existente, creá carpetas o subí uno nuevo.</p>
           </div>
-          <button type="button" id="asset-modal-close" class="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 cursor-pointer">
+          <button type="button" id="asset-modal-close" class="rounded-lg border border-plum-border px-3 py-1.5 text-xs text-warm/90 hover:bg-plum cursor-pointer">
             Cerrar
           </button>
         </div>
@@ -117,7 +117,7 @@ import './studio.css';
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-[60] hidden rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-xl"></div>
+    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-[60] hidden rounded-lg border border-plum-border bg-plum px-3.5 py-2 text-xs font-medium text-warm shadow-xl"></div>
 
     <script>
       import {
@@ -207,14 +207,17 @@ import './studio.css';
         activeTab: 'theme',
         themeSubTab: 'blocks',
         selectedBlock: 'block-1',
+        selectedCategory: null,
         activeRoute: '/menu',
         expandedLanding: new Set(),
         expandedLandingMedia: new Set(),
         expandedEnlaces: new Set(),
-        dirty: { theme: false, landing: false, enlaces: false },
+        dirty: { theme: false, landing: false, enlaces: false, tokens: false },
         theme: null,
         landing: null,
         enlaces: null,
+        tokens: [],
+        tokenDraft: {},
         menuBlocks: [],
         cardCatalog: { combo: [], promotion: [], product: [], productStates: [] },
         viewportWidth: '100%',
@@ -264,8 +267,8 @@ import './studio.css';
         toastEl.className =
           'fixed bottom-4 right-4 z-[60] rounded-lg border px-3.5 py-2 text-xs font-medium shadow-xl ' +
           (tone === 'error'
-            ? 'border-red-500/40 bg-red-950 text-red-100'
-            : 'border-emerald-500/40 bg-zinc-900 text-emerald-300');
+            ? 'border-coral/60 bg-coral/25 text-warm'
+            : 'border-brand bg-plum text-accent');
         toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
       }
 
@@ -300,23 +303,26 @@ import './studio.css';
           viewportMode: state.viewportMode,
           canvasEnabled: state.canvasEnabled && state.activeRoute === '/menu',
           selectedDecorKey: state.selectedDecorKey,
+          tokenOverrides: state.tokenDraft,
         }),
         onSelect: (decorKey) => {
           if (state.selectedDecorKey === decorKey) return;
           state.selectedDecorKey = decorKey;
           if (decorKey) {
-            const [blockId] = decorKey.split(':');
+            const [scope] = decorKey.split(':');
+            const [blockId, categoryId = null] = scope.split('@');
             if (FIXED_BLOCKS.includes(blockId)) {
               state.activeTab = 'theme';
               state.themeSubTab = 'blocks';
               state.selectedBlock = blockId;
+              state.selectedCategory = categoryId;
               document.querySelectorAll('.tab-btn').forEach((btn) => {
                 const active = btn.dataset.tab === 'theme';
                 btn.className =
                   'tab-btn border-b-2 py-3 transition-colors cursor-pointer ' +
                   (active
-                    ? 'border-amber-500 text-amber-400'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200');
+                    ? 'border-brand text-warm bg-brand/15'
+                    : 'border-transparent text-lavender hover:text-warm');
               });
               renderActiveEditor();
               const selectedCard = document.querySelector(`[data-studio-card="${decorKey}"]`);
@@ -324,7 +330,7 @@ import './studio.css';
             }
           } else {
             document.querySelectorAll('[data-studio-card]').forEach((node) => {
-              node.classList.remove('ring-2', 'ring-amber-500/80', 'ring-cyan-400/80');
+              node.classList.remove('ring-2', 'ring-accent', 'ring-brand');
             });
           }
           canvas.updateHud();
@@ -360,8 +366,8 @@ import './studio.css';
         canvasToggleBtn.className =
           'hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ' +
           (on
-            ? 'border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
-            : 'border-zinc-700 bg-zinc-800 text-zinc-400 hover:text-zinc-100');
+            ? 'border-accent/70 bg-accent/20 text-accent hover:bg-accent/30'
+            : 'border-plum-border bg-plum-mid text-lavender hover:text-warm');
       }
 
       function setViewport(width, mode) {
@@ -374,9 +380,9 @@ import './studio.css';
             'vp-btn rounded-md px-2 py-1 text-[11px] font-medium cursor-pointer ' +
             (active
               ? mode === 'mobile'
-                ? 'bg-cyan-500/20 text-cyan-300'
-                : 'bg-zinc-800 text-amber-300'
-              : 'text-zinc-400 hover:text-zinc-100');
+                ? 'bg-brand/30 text-warm'
+                : 'bg-plum-mid text-accent'
+              : 'text-lavender hover:text-warm');
         });
         if (state.activeTab === 'theme' && state.themeSubTab === 'blocks') {
           renderActiveEditor();
@@ -427,9 +433,13 @@ import './studio.css';
 
       function updateStatus(override) {
         const isConfigTab = ['theme', 'landing', 'enlaces'].includes(state.activeTab);
+        const tabDirty =
+          state.activeTab === 'theme'
+            ? Boolean(state.dirty.theme || state.dirty.tokens)
+            : Boolean(state.dirty[state.activeTab]);
         saveBtn.disabled = !isConfigTab;
         if (discardBtn) {
-          discardBtn.classList.toggle('hidden', !isConfigTab || !state.dirty[state.activeTab]);
+          discardBtn.classList.toggle('hidden', !isConfigTab || !tabDirty);
         }
         if (override) {
           statusBadge.textContent = override;
@@ -438,16 +448,15 @@ import './studio.css';
         if (!isConfigTab) {
           statusBadge.textContent = `${state.assets.length} archivos`;
           statusBadge.className =
-            'hidden sm:inline-flex items-center rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-300';
+            'hidden sm:inline-flex items-center rounded-full border border-plum-border bg-plum-mid px-2.5 py-1 text-[11px] font-medium text-lavender';
           return;
         }
-        const dirty = state.dirty[state.activeTab];
-        statusBadge.textContent = dirty ? 'Borrador en vivo' : 'Sincronizado';
+        statusBadge.textContent = tabDirty ? 'Borrador en vivo' : 'Sincronizado';
         statusBadge.className =
           'hidden sm:inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ' +
-          (dirty
-            ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-            : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300');
+          (tabDirty
+            ? 'border-accent/60 bg-accent/20 text-accent'
+            : 'border-brand/50 bg-brand/20 text-warm');
       }
 
       function swapPreviewRoute(route, { preserveScroll = true } = {}) {
@@ -474,9 +483,9 @@ import './studio.css';
             }
           }
           buffer.className =
-            'absolute inset-0 w-full h-full bg-zinc-950 z-10 opacity-100 transition-opacity duration-150';
+            'absolute inset-0 w-full h-full bg-plum-deep z-10 opacity-100 transition-opacity duration-150';
           current.className =
-            'absolute inset-0 w-full h-full bg-zinc-950 z-0 opacity-0 pointer-events-none transition-opacity duration-150';
+            'absolute inset-0 w-full h-full bg-plum-deep z-0 opacity-0 pointer-events-none transition-opacity duration-150';
           activeFrame = buffer;
           canvas.attach(activeFrame);
         };
@@ -496,7 +505,7 @@ import './studio.css';
           const active = btn.dataset.route === route;
           btn.className =
             'route-btn rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ' +
-            (active ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-100');
+            (active ? 'bg-brand text-warm' : 'text-lavender hover:text-warm');
         });
         swapPreviewRoute(route, { preserveScroll: false });
       }
@@ -509,8 +518,8 @@ import './studio.css';
           btn.className =
             'tab-btn border-b-2 py-3 transition-colors cursor-pointer ' +
             (active
-              ? 'border-amber-500 text-amber-400'
-              : 'border-transparent text-zinc-400 hover:text-zinc-200');
+              ? 'border-brand text-accent'
+              : 'border-transparent text-lavender hover:text-warm');
         });
         if (TAB_ROUTES[tab] && state.activeRoute !== TAB_ROUTES[tab]) {
           setRoute(TAB_ROUTES[tab]);
@@ -521,14 +530,14 @@ import './studio.css';
 
       // ─── Form Controls ──────────────────────────────────────────────────────
       function card(title, subtitle) {
-        const box = el('section', 'rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 space-y-3');
+        const box = el('section', 'rounded-xl border border-plum-border bg-plum p-3.5 space-y-3 shadow-md shadow-black/25');
         const head = el('div', 'flex items-center justify-between gap-2');
         const text = el('div', 'min-w-0');
-        const h = el('h3', 'text-xs font-semibold uppercase tracking-wide text-zinc-200');
+        const h = el('h3', 'text-xs font-semibold uppercase tracking-wide text-warm');
         h.textContent = title;
         text.appendChild(h);
         if (subtitle) {
-          const p = el('p', 'text-[11px] text-zinc-400 mt-0.5');
+          const p = el('p', 'text-[11px] text-lavender mt-0.5');
           p.textContent = subtitle;
           text.appendChild(p);
         }
@@ -539,13 +548,13 @@ import './studio.css';
 
       function textInput(label, value, onChange, { placeholder = '', type = 'text', nullable = false, step } = {}) {
         const wrap = el('label', 'block space-y-1');
-        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        const span = el('span', 'block text-[11px] font-medium text-lavender');
         span.textContent = label;
         const attrs = type === 'textarea' ? { rows: 2, placeholder } : { type, placeholder };
         if (step !== undefined) attrs.step = String(step);
         const input = el(
           type === 'textarea' ? 'textarea' : 'input',
-          'w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          'w-full rounded-lg border border-plum-border bg-plum px-2.5 py-1.5 text-xs text-warm placeholder:text-lavender/70 focus:border-brand focus:outline-none',
           attrs,
         );
         input.value = value ?? '';
@@ -564,11 +573,11 @@ import './studio.css';
 
       function selectInput(label, value, options, onChange, { numeric = false, emptyAsUndefined = false, liveOnly = false } = {}) {
         const wrap = el('label', 'block space-y-1');
-        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        const span = el('span', 'block text-[11px] font-medium text-lavender');
         span.textContent = label;
         const sel = el(
           'select',
-          'w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none',
+          'w-full rounded-lg border border-plum-border bg-plum px-2 py-1.5 text-xs text-warm focus:border-brand focus:outline-none',
         );
         options.forEach((opt) => {
           const o = el('option', '', { value: String(opt.value) });
@@ -588,8 +597,8 @@ import './studio.css';
       }
 
       function toggleInput(label, checked, onChange, { liveOnly = false } = {}) {
-        const wrap = el('label', 'inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none');
-        const input = el('input', 'h-3.5 w-3.5 rounded border-zinc-600 bg-zinc-900 accent-amber-500', {
+        const wrap = el('label', 'inline-flex items-center gap-2 text-xs text-warm/90 cursor-pointer select-none');
+        const input = el('input', 'h-3.5 w-3.5 rounded border-plum-border bg-plum accent-accent', {
           type: 'checkbox',
         });
         input.checked = Boolean(checked);
@@ -606,13 +615,13 @@ import './studio.css';
       function rangeInput(label, value, min, max, step, onChange, { suffix = 'px', bindKey = null, liveOnly = false } = {}) {
         const wrap = el('div', 'space-y-1');
         const row = el('div', 'flex items-center justify-between gap-2 text-[11px]');
-        const lbl = el('span', 'font-medium text-zinc-400');
+        const lbl = el('span', 'font-medium text-lavender');
         lbl.textContent = label;
 
         const numWrap = el('div', 'flex items-center gap-1');
         const numInput = el(
           'input',
-          'w-16 rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-right font-mono text-[11px] text-zinc-100 focus:border-amber-500 focus:outline-none',
+          'w-16 rounded border border-plum-border bg-plum px-1.5 py-0.5 text-right font-mono text-[11px] text-warm focus:border-brand focus:outline-none',
           {
             type: 'number',
             step: String(step),
@@ -620,12 +629,12 @@ import './studio.css';
             ...(bindKey ? { 'data-studio-bind': bindKey } : {}),
           },
         );
-        const unit = el('span', 'text-[10px] text-zinc-500');
+        const unit = el('span', 'text-[10px] text-lavender/70');
         unit.textContent = suffix;
         numWrap.append(numInput, unit);
         row.append(lbl, numWrap);
 
-        const slider = el('input', 'w-full accent-amber-500 cursor-pointer', {
+        const slider = el('input', 'w-full accent-accent cursor-pointer', {
           type: 'range',
           min: String(min),
           max: String(max),
@@ -654,11 +663,11 @@ import './studio.css';
 
       function assetInput(label, value, onChange, { nullable = false, folder = 'uploads', kind = 'all' } = {}) {
         const wrap = el('div', 'space-y-1.5');
-        const span = el('span', 'block text-[11px] font-medium text-zinc-400');
+        const span = el('span', 'block text-[11px] font-medium text-lavender');
         span.textContent = label;
         const row = el('div', 'flex items-center gap-2');
 
-        const thumb = el('div', 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 text-[9px] text-zinc-500');
+        const thumb = el('div', 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-plum-border bg-plum text-[9px] text-lavender/70');
         const paintThumb = (src) => {
           thumb.innerHTML = '';
           if (!src) {
@@ -667,7 +676,7 @@ import './studio.css';
           }
           if (/\.(mp4|webm)$/i.test(src)) {
             thumb.textContent = 'VID';
-            thumb.className = 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-amber-500/40 bg-zinc-900 text-[9px] font-bold text-amber-400';
+            thumb.className = 'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-accent/60 bg-plum text-[9px] font-bold text-accent';
             return;
           }
           const img = el('img', 'h-full w-full object-contain', { src, alt: '' });
@@ -677,7 +686,7 @@ import './studio.css';
 
         const input = el(
           'input',
-          'flex-1 min-w-0 rounded-lg border border-zinc-700/80 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          'flex-1 min-w-0 rounded-lg border border-plum-border bg-plum px-2.5 py-1.5 text-xs text-warm placeholder:text-lavender/70 focus:border-brand focus:outline-none',
           { type: 'text', placeholder: '/images/...' },
         );
         input.value = value ?? '';
@@ -690,7 +699,7 @@ import './studio.css';
 
         const pickBtn = el(
           'button',
-          'shrink-0 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer',
+          'shrink-0 rounded-lg border border-plum-border bg-plum-mid px-2.5 py-1.5 text-[11px] font-medium text-warm hover:bg-brand/30 cursor-pointer',
           { type: 'button' },
         );
         pickBtn.textContent = 'Elegir';
@@ -707,7 +716,7 @@ import './studio.css';
         if (nullable) {
           const clearBtn = el(
             'button',
-            'shrink-0 rounded-lg border border-zinc-800 px-2 py-1.5 text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer',
+            'shrink-0 rounded-lg border border-plum-border px-2 py-1.5 text-[11px] text-lavender hover:text-warm hover:bg-plum cursor-pointer',
             { type: 'button', title: 'Limpiar valor' },
           );
           clearBtn.textContent = '×';
@@ -728,8 +737,8 @@ import './studio.css';
           'button',
           'rounded-md border px-1.5 py-0.5 text-[11px] transition-colors disabled:opacity-30 cursor-pointer ' +
             (danger
-              ? 'border-red-500/30 bg-red-950/50 text-red-300 hover:bg-red-900/60'
-              : 'border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700'),
+              ? 'border-coral/50 bg-coral/15 text-coral hover:bg-coral/35'
+              : 'border-plum-border bg-plum-mid text-warm hover:bg-brand/30'),
           { type: 'button', title },
         );
         b.textContent = label;
@@ -744,7 +753,7 @@ import './studio.css';
       function smallAddBtn(label, onClick) {
         const b = el(
           'button',
-          'rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20 cursor-pointer',
+          'rounded-md border border-accent/60 bg-accent/15 px-2 py-1 text-[10px] font-semibold text-accent hover:bg-brand/25 cursor-pointer',
           { type: 'button' },
         );
         b.textContent = label;
@@ -754,14 +763,14 @@ import './studio.css';
 
       function accordionCard({ key, expandedSet, title, badge, enabled, onToggleEnabled, onMoveUp, onMoveDown, onRemove, buildBody }) {
         const isOpen = expandedSet.has(key);
-        const wrap = el('div', 'rounded-xl border border-zinc-800 bg-zinc-950/70 overflow-hidden');
-        const head = el('div', 'flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-900/70 cursor-pointer hover:bg-zinc-800/60 transition-colors');
+        const wrap = el('div', 'rounded-xl border border-plum-border bg-plum overflow-hidden');
+        const head = el('div', 'flex items-center justify-between gap-2 px-3 py-2.5 bg-plum-mid cursor-pointer hover:bg-plum/80 transition-colors');
         const left = el('div', 'flex items-center gap-2 min-w-0 flex-1');
-        const chevron = el('span', 'text-[10px] text-zinc-400 w-3 shrink-0');
+        const chevron = el('span', 'text-[10px] text-lavender w-3 shrink-0');
         chevron.textContent = isOpen ? '▾' : '▸';
-        const pill = el('span', 'shrink-0 rounded bg-zinc-800 border border-zinc-700 px-1.5 py-0.5 text-[10px] font-mono text-amber-300');
+        const pill = el('span', 'shrink-0 rounded bg-plum-mid border border-plum-border px-1.5 py-0.5 text-[10px] font-mono text-accent');
         pill.textContent = badge;
-        const lbl = el('span', 'text-xs font-medium text-zinc-100 truncate');
+        const lbl = el('span', 'text-xs font-medium text-warm truncate');
         lbl.textContent = title;
         left.append(chevron, pill, lbl);
 
@@ -769,7 +778,7 @@ import './studio.css';
         if (onToggleEnabled) {
           const onWrap = el('label', 'flex items-center gap-1 mr-1 cursor-pointer');
           onWrap.addEventListener('click', (e) => e.stopPropagation());
-          const chk = el('input', 'h-3.5 w-3.5 accent-emerald-500 cursor-pointer', { type: 'checkbox', title: 'Activo' });
+          const chk = el('input', 'h-3.5 w-3.5 accent-accent cursor-pointer', { type: 'checkbox', title: 'Activo' });
           chk.checked = enabled !== false;
           chk.addEventListener('change', () => {
             onToggleEnabled(chk.checked);
@@ -791,7 +800,7 @@ import './studio.css';
         wrap.appendChild(head);
 
         if (isOpen) {
-          const body = el('div', 'p-3 border-t border-zinc-800/80 space-y-2.5');
+          const body = el('div', 'p-3 border-t border-plum-border/80 space-y-2.5');
           buildBody(body);
           wrap.appendChild(body);
         }
@@ -885,12 +894,12 @@ import './studio.css';
         const bar = el('div', 'flex flex-wrap items-center gap-2 shrink-0');
         const folderInput = el(
           'input',
-          'flex-1 min-w-[140px] rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          'flex-1 min-w-[140px] rounded-lg border border-plum-border bg-plum-deep px-2.5 py-1.5 text-xs text-warm placeholder:text-lavender/70 focus:border-brand focus:outline-none',
           { type: 'text', placeholder: 'Nueva carpeta (ej. menu/postres)' },
         );
         const mkBtn = el(
           'button',
-          'rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer shrink-0',
+          'rounded-lg border border-plum-border bg-plum-mid px-3 py-1.5 text-xs font-medium text-warm hover:bg-brand/30 cursor-pointer shrink-0',
           { type: 'button' },
         );
         mkBtn.textContent = '+ Carpeta';
@@ -917,7 +926,7 @@ import './studio.css';
 
         const uploadLabel = el(
           'label',
-          'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 shrink-0',
+          'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-plum-deep hover:bg-accent-soft shrink-0',
         );
         uploadLabel.textContent = 'Subir archivo(s)';
         const uploadInput = el('input', 'hidden', {
@@ -969,7 +978,7 @@ import './studio.css';
         const filters = el('div', 'flex items-center gap-2 shrink-0');
         const search = el(
           'input',
-          'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none',
+          'flex-1 rounded-lg border border-plum-border bg-plum-deep px-2.5 py-1.5 text-xs text-warm placeholder:text-lavender/70 focus:border-brand focus:outline-none',
           { type: 'search', placeholder: 'Buscar por nombre o ruta…' },
         );
         search.value = filterState.query;
@@ -979,7 +988,7 @@ import './studio.css';
         });
         const kindSel = el(
           'select',
-          'rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none',
+          'rounded-lg border border-plum-border bg-plum-deep px-2 py-1.5 text-xs text-warm focus:border-brand focus:outline-none',
         );
         [
           { v: 'all', l: 'Todos' },
@@ -1007,8 +1016,8 @@ import './studio.css';
             'button',
             'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ' +
               (active
-                ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500'),
+                ? 'border-brand bg-brand/25 text-accent'
+                : 'border-plum-border bg-plum text-warm/90 hover:border-brand'),
             { type: 'button' },
           );
           chip.textContent = f === 'ALL' ? 'Todas' : f === '/' ? '/ (raíz)' : f;
@@ -1036,21 +1045,21 @@ import './studio.css';
           });
 
           if (!filtered.length) {
-            const empty = el('p', 'col-span-full py-10 text-center text-xs text-zinc-500');
+            const empty = el('p', 'col-span-full py-10 text-center text-xs text-lavender/70');
             empty.textContent = 'No hay archivos en esta carpeta con ese filtro.';
             gridWrap.appendChild(empty);
             return;
           }
 
           filtered.forEach((asset) => {
-            const tile = el('div', 'flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 hover:border-amber-500/60 transition-colors');
+            const tile = el('div', 'flex flex-col overflow-hidden rounded-xl border border-plum-border bg-plum-deep hover:border-accent transition-colors');
             const preview = el(
               onPick ? 'button' : 'div',
-              'relative flex h-24 w-full items-center justify-center bg-zinc-900/70 p-1.5 ' + (onPick ? 'cursor-pointer' : ''),
+              'relative flex h-24 w-full items-center justify-center bg-plum-mid p-1.5 ' + (onPick ? 'cursor-pointer' : ''),
               onPick ? { type: 'button' } : {},
             );
             if (asset.kind === 'video') {
-              const tag = el('span', 'rounded bg-amber-500/20 px-2 py-1 text-[10px] font-bold text-amber-300');
+              const tag = el('span', 'rounded bg-brand/25 px-2 py-1 text-[10px] font-bold text-accent');
               tag.textContent = 'VIDEO';
               preview.appendChild(tag);
             } else {
@@ -1061,27 +1070,27 @@ import './studio.css';
             }
             tile.appendChild(preview);
 
-            const meta = el('div', 'p-2 border-t border-zinc-800/80 space-y-1.5');
-            const name = el('div', 'truncate text-[11px] font-medium text-zinc-200', { title: asset.url });
+            const meta = el('div', 'p-2 border-t border-plum-border/80 space-y-1.5');
+            const name = el('div', 'truncate text-[11px] font-medium text-warm', { title: asset.url });
             name.textContent = asset.name;
-            const sub = el('div', 'truncate text-[10px] text-zinc-500');
+            const sub = el('div', 'truncate text-[10px] text-lavender/70');
             sub.textContent = asset.folder || '/';
             meta.append(name, sub);
 
             const btns = el('div', 'flex items-center gap-1');
             if (onPick) {
-              const useBtn = el('button', 'flex-1 rounded bg-amber-500/15 border border-amber-500/30 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/25 cursor-pointer', { type: 'button' });
+              const useBtn = el('button', 'flex-1 rounded bg-accent/20 border border-accent/50 py-0.5 text-[10px] font-semibold text-accent hover:bg-accent/30 cursor-pointer', { type: 'button' });
               useBtn.textContent = 'Usar';
               useBtn.addEventListener('click', () => onPick(asset.url));
               btns.appendChild(useBtn);
             } else {
-              const copyBtn = el('button', 'flex-1 rounded bg-zinc-800 border border-zinc-700 py-0.5 text-[10px] text-zinc-200 hover:bg-zinc-700 cursor-pointer', { type: 'button' });
+              const copyBtn = el('button', 'flex-1 rounded bg-plum-mid border border-plum-border py-0.5 text-[10px] text-warm hover:bg-brand/30 cursor-pointer', { type: 'button' });
               copyBtn.textContent = 'Copiar ruta';
               copyBtn.addEventListener('click', async () => {
                 await navigator.clipboard.writeText(asset.url);
                 showToast(`Copiado: ${asset.url}`);
               });
-              const delBtn = el('button', 'rounded bg-red-950/60 border border-red-500/30 px-2 py-0.5 text-[10px] text-red-300 hover:bg-red-900/60 cursor-pointer', { type: 'button' });
+              const delBtn = el('button', 'rounded bg-coral/15 border border-coral/50 px-2 py-0.5 text-[10px] text-coral hover:bg-coral/35 cursor-pointer', { type: 'button' });
               delBtn.textContent = 'Borrar';
               let armed = false;
               delBtn.addEventListener('click', async () => {
@@ -1159,18 +1168,19 @@ import './studio.css';
         if (!Array.isArray(data.header.actions)) data.header.actions = [];
         if (!data.menu) data.menu = { default_layout: { preset: 'full', cols_mobile: 2, cols_desktop: 4, gap: 'md' } };
 
-        // Sub-tab switcher
-        const subTabs = el('div', 'grid grid-cols-3 gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-[11px] font-medium');
+        // Sub-tab switcher (4 focused sections)
+        const subTabs = el('div', 'grid grid-cols-4 gap-1 rounded-lg border border-plum-border bg-plum-input p-1 text-[10px] font-semibold');
         [
-          { id: 'blocks', label: 'Bloques (1–7)' },
-          { id: 'offers', label: 'Promos & Combos' },
-          { id: 'general', label: 'Fondos & Header' },
+          { id: 'blocks', label: 'Bloques' },
+          { id: 'offers', label: 'Promos' },
+          { id: 'colors', label: 'Colores' },
+          { id: 'general', label: 'Header' },
         ].forEach((st) => {
           const active = state.themeSubTab === st.id;
           const b = el(
             'button',
             'rounded-md py-1.5 transition-colors cursor-pointer ' +
-              (active ? 'bg-zinc-800 text-amber-300' : 'text-zinc-400 hover:text-zinc-200'),
+              (active ? 'bg-brand text-warm shadow-sm' : 'text-lavender hover:text-warm hover:bg-plum'),
             { type: 'button' },
           );
           b.textContent = st.label;
@@ -1181,6 +1191,102 @@ import './studio.css';
           subTabs.appendChild(b);
         });
         editorBody.appendChild(subTabs);
+
+        if (state.themeSubTab === 'colors') {
+          const { box: cBox, head: cHead } = card(
+            'Colores de marca (tokens.css)',
+            'Solo se editan variables --color-*. Tipografías (--font-display y --font-body) excluidas.',
+          );
+          const resetAllBtn = smallAddBtn('Restablecer', () => {
+            state.tokenDraft = {};
+            state.dirty.tokens = false;
+            const restore = Object.fromEntries((state.tokens || []).map((t) => [t.key, t.value]));
+            canvas.applyColorTokens(restore);
+            updateStatus();
+            renderActiveEditor();
+          });
+          cHead.appendChild(resetAllBtn);
+
+          if (!state.tokens.length) {
+            const empty = el('p', 'text-xs text-lavender italic');
+            empty.textContent = 'No se encontraron variables --color-* en @theme de src/styles/tokens.css.';
+            cBox.appendChild(empty);
+          }
+
+          const FRIENDLY_LABELS = {
+            '--color-primary': 'Color primario',
+            '--color-secondary': 'Fondo principal (secundario)',
+            '--color-background': 'Fondo complementario',
+            '--color-surface': 'Superficie de tarjetas',
+            '--color-accent': 'Acento principal',
+            '--color-accent-muted': 'Acento suave',
+            '--color-primary-text': 'Texto claro principal',
+            '--color-secondary-text': 'Texto oscuro secundario',
+            '--color-text-accent': 'Texto destacado',
+          };
+
+          const hex6 = (val) => {
+            const s = String(val || '').trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(s)) return s;
+            if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+              return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`;
+            }
+            return '#000000';
+          };
+
+          state.tokens.forEach((tok) => {
+            const currentVal = state.tokenDraft[tok.key] ?? tok.value;
+            const modified = state.tokenDraft[tok.key] !== undefined && state.tokenDraft[tok.key] !== tok.value;
+            const row = el(
+              'div',
+              'flex items-center gap-3 rounded-lg border px-2.5 py-2 ' +
+                (modified ? 'border-accent bg-accent/10' : 'border-plum-border bg-plum-input'),
+            );
+
+            const picker = el('input', 'h-9 w-11 shrink-0 cursor-pointer rounded border border-plum-border bg-transparent p-0.5', {
+              type: 'color',
+              value: hex6(currentVal),
+              'aria-label': tok.key,
+            });
+            const meta = el('div', 'flex-1 min-w-0');
+            const name = el('div', 'text-xs font-semibold text-warm truncate');
+            name.textContent = FRIENDLY_LABELS[tok.key] || tok.key.replace(/^--color-/, '');
+            const keyLine = el('div', 'text-[10px] font-mono text-lavender truncate');
+            keyLine.textContent = tok.comment ? `${tok.key} · ${tok.comment}` : tok.key;
+            meta.append(name, keyLine);
+
+            const hexInput = el(
+              'input',
+              'w-24 shrink-0 rounded-lg border border-plum-border bg-plum px-2 py-1 text-right font-mono text-xs text-warm focus:border-brand focus:outline-none',
+              { type: 'text', value: currentVal, placeholder: '#rrggbb' },
+            );
+
+            const applyToken = (nextVal) => {
+              const clean = nextVal.trim();
+              if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(clean)) return;
+              state.tokenDraft[tok.key] = clean;
+              state.dirty.tokens = true;
+              picker.value = hex6(clean);
+              canvas.applyColorTokens({ [tok.key]: clean });
+              updateStatus();
+            };
+
+            picker.addEventListener('input', () => {
+              hexInput.value = picker.value;
+              applyToken(picker.value);
+            });
+            hexInput.addEventListener('input', () => applyToken(hexInput.value));
+
+            row.append(picker, meta, hexInput);
+            cBox.appendChild(row);
+          });
+
+          const tip = el('p', 'text-[11px] text-lavender/80 leading-relaxed');
+          tip.textContent = 'Los cambios se ven en vivo al instante. Presioná Guardar (⌘S) para escribir src/styles/tokens.css.';
+          cBox.appendChild(tip);
+          editorBody.appendChild(cBox);
+          return;
+        }
 
         if (state.themeSubTab === 'offers') {
           const ensureOffer = (key) => {
@@ -1250,7 +1356,7 @@ import './studio.css';
                 }),
               );
             } else {
-              const g = el('div', 'grid grid-cols-2 gap-2.5 border-t border-zinc-800 pt-2.5');
+              const g = el('div', 'grid grid-cols-2 gap-2.5 border-t border-plum-border pt-2.5');
               g.append(
                 selectInput(
                   'Columnas mobile',
@@ -1316,7 +1422,8 @@ import './studio.css';
           const { box: pageBox } = card('Fondos y marca');
           pageBox.append(
             assetInput('Fondo del menú', data.page.background, (v) => (data.page.background = v || ''), { folder: '', kind: 'image' }),
-            assetInput('Fondo del header', data.page.header_bg, (v) => (data.page.header_bg = v), { nullable: true, folder: '', kind: 'image' }),
+            assetInput('Fondo del header (Desktop ≥768px)', data.page.header_bg, (v) => (data.page.header_bg = v), { nullable: true, folder: '', kind: 'image' }),
+            assetInput('Fondo del header (Mobile <768px — opcional)', data.page.header_bg_mobile ?? null, (v) => (data.page.header_bg_mobile = v), { nullable: true, folder: '', kind: 'image' }),
             assetInput('Fondo del footer', data.page.footer_bg, (v) => (data.page.footer_bg = v), { nullable: true, folder: '', kind: 'image' }),
             assetInput('Logo', data.brand.logo_url, (v) => (data.brand.logo_url = v), { nullable: true, folder: '', kind: 'image' }),
           );
@@ -1353,9 +1460,9 @@ import './studio.css';
           hHead.appendChild(addActionWrap);
 
           data.header.actions.forEach((act, idx) => {
-            const row = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/70 p-2.5 space-y-2');
+            const row = el('div', 'rounded-lg border border-plum-border bg-plum-mid p-2.5 space-y-2');
             const top = el('div', 'flex items-center justify-between');
-            const tag = el('span', 'text-[11px] font-semibold text-amber-300');
+            const tag = el('span', 'text-[11px] font-semibold text-accent');
             tag.textContent = `${act.type} ${act.label ? '· ' + act.label : ''}`;
             const btns = el('div', 'flex gap-1');
             btns.append(
@@ -1430,7 +1537,7 @@ import './studio.css';
             selectInput('Tarjeta de Combos', data.cards.combo ?? comboOpts[0]?.value ?? '', comboOpts, (v) => (data.cards.combo = v)),
             selectInput('Tarjeta de Promociones', data.cards.promotion ?? promoOpts[0]?.value ?? '', promoOpts, (v) => (data.cards.promotion = v)),
           );
-          const prodGrid = el('div', 'grid grid-cols-1 gap-2 border-t border-zinc-800 pt-2');
+          const prodGrid = el('div', 'grid grid-cols-1 gap-2 border-t border-plum-border pt-2');
           (state.cardCatalog.productStates || []).forEach((stKey) => {
             prodGrid.appendChild(
               selectInput(
@@ -1452,20 +1559,35 @@ import './studio.css';
 
         // Fixed 7-block selector pills
         const pillBar = el('div', 'grid grid-cols-7 gap-1');
-        const catMap = Object.fromEntries(state.menuBlocks.map((b) => [b.id, b.categories.join(', ')]));
+        const normalizeCats = (cats) =>
+          (cats ?? []).map((c) => (typeof c === 'string' ? { id: c, name: c } : { id: c.id, name: c.name || c.id }));
+        const blockCatsMap = Object.fromEntries(
+          state.menuBlocks.map((b) => [b.id, normalizeCats(b.categories)]),
+        );
         FIXED_BLOCKS.forEach((blockId, i) => {
           const active = state.selectedBlock === blockId;
+          const cats = blockCatsMap[blockId] ?? [];
+          const titleText = cats.length ? cats.map((c) => c.name).join(', ') : 'Sin categorías asignadas';
           const b = el(
             'button',
-            'rounded-lg border py-2 text-xs font-semibold transition-colors cursor-pointer ' +
+            'relative rounded-lg border py-2 text-xs font-semibold transition-colors cursor-pointer ' +
               (active
-                ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100 hover:border-zinc-600'),
-            { type: 'button', title: catMap[blockId] || 'Sin categorías asignadas' },
+                ? 'border-brand bg-brand text-warm shadow-sm'
+                : 'border-plum-border bg-plum-input text-lavender hover:text-warm hover:border-brand/60'),
+            { type: 'button', title: titleText },
           );
           b.textContent = `B${i + 1}`;
+          if (cats.length > 1) {
+            const cnt = el(
+              'span',
+              'absolute -top-1.5 -right-1 rounded-full bg-accent px-1 text-[9px] font-bold leading-tight text-plum-deep',
+            );
+            cnt.textContent = String(cats.length);
+            b.appendChild(cnt);
+          }
           b.addEventListener('click', () => {
             state.selectedBlock = blockId;
+            state.selectedCategory = null;
             renderActiveEditor();
           });
           pillBar.appendChild(b);
@@ -1473,42 +1595,144 @@ import './studio.css';
         editorBody.appendChild(pillBar);
 
         const blockId = state.selectedBlock;
-        const cfg = ensureBlockConfig(data, blockId);
-        const { box: bBox } = card(
-          `Bloque fijo: ${blockId}`,
-          catMap[blockId] ? `Categorías en menu.json: ${catMap[blockId]}` : 'Sin categorías asignadas actualmente en menu.json',
+        const blockCfg = ensureBlockConfig(data, blockId);
+        const blockCats = blockCatsMap[blockId] ?? [];
+        if (state.selectedCategory && !blockCats.some((c) => c.id === state.selectedCategory)) {
+          state.selectedCategory = null;
+        }
+        const activeCatId = state.selectedCategory;
+        const activeCatObj = activeCatId ? blockCats.find((c) => c.id === activeCatId) : null;
+        const activeScope = activeCatId ? `${blockId}@${activeCatId}` : blockId;
+
+        // Multi-category scope selector
+        if (blockCats.length > 0) {
+          const scopeWrap = el('div', 'rounded-xl border border-plum-border bg-plum-input p-2 space-y-1.5');
+          const scopeLbl = el('div', 'text-[10px] font-semibold uppercase tracking-wide text-lavender px-0.5');
+          scopeLbl.textContent =
+            blockCats.length > 1
+              ? `Categorías en ${blockId} (${blockCats.length}) — elegí qué editar:`
+              : `Alcance en ${blockId}:`;
+          scopeWrap.appendChild(scopeLbl);
+
+          const scopeRow = el('div', 'flex flex-wrap gap-1.5');
+          const mkScopeBtn = (label, isActive, onClick, hasOverride = false) => {
+            const btn = el(
+              'button',
+              'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ' +
+                (isActive
+                  ? 'border-accent bg-accent text-plum-deep font-semibold'
+                  : 'border-plum-border bg-plum text-warm hover:border-brand'),
+              { type: 'button' },
+            );
+            btn.textContent = hasOverride && !isActive ? `${label} •` : label;
+            btn.addEventListener('click', onClick);
+            return btn;
+          };
+          scopeRow.appendChild(
+            mkScopeBtn('Bloque completo', !activeCatId, () => {
+              state.selectedCategory = null;
+              renderActiveEditor();
+            }),
+          );
+          blockCats.forEach((cat) => {
+            const hasOverride = Boolean(blockCfg.categories?.[cat.id]);
+            scopeRow.appendChild(
+              mkScopeBtn(
+                cat.name,
+                activeCatId === cat.id,
+                () => {
+                  state.selectedCategory = cat.id;
+                  renderActiveEditor();
+                },
+                hasOverride,
+              ),
+            );
+          });
+          scopeWrap.appendChild(scopeRow);
+          editorBody.appendChild(scopeWrap);
+        }
+
+        const ensureActiveScopeCfg = () => {
+          if (!activeCatId) return blockCfg;
+          if (!blockCfg.categories) blockCfg.categories = {};
+          if (!blockCfg.categories[activeCatId]) {
+            blockCfg.categories[activeCatId] = {
+              preset: 'full',
+              decorations: [],
+            };
+          }
+          if (!Array.isArray(blockCfg.categories[activeCatId].decorations)) {
+            blockCfg.categories[activeCatId].decorations = [];
+          }
+          return blockCfg.categories[activeCatId];
+        };
+
+        const cfg = activeCatId ? (blockCfg.categories?.[activeCatId] ?? { preset: 'full', decorations: [] }) : blockCfg;
+        const { box: bBox, head: bHead } = card(
+          activeCatId ? `Categoría: ${activeCatObj?.name ?? activeCatId}` : `Bloque fijo: ${blockId}`,
+          activeCatId
+            ? `Override dentro de ${blockId} · hereda columnas/gap del bloque si no los cambiás`
+            : blockCats.length
+              ? `Categorías: ${blockCats.map((c) => c.name).join(', ')}`
+              : 'Sin categorías asignadas actualmente',
         );
+
+        if (activeCatId && blockCfg.categories?.[activeCatId]) {
+          bHead.appendChild(
+            smallAddBtn('Heredar bloque', () => {
+              delete blockCfg.categories[activeCatId];
+              if (Object.keys(blockCfg.categories).length === 0) delete blockCfg.categories;
+              if (state.selectedDecorKey?.startsWith(`${activeScope}:`)) state.selectedDecorKey = null;
+              markDirty();
+              renderActiveEditor();
+            }),
+          );
+        }
 
         const grid = el('div', 'grid grid-cols-2 gap-2.5');
         grid.append(
-          selectInput('Preset de layout', cfg.preset ?? 'full', PRESET_OPTIONS, (v) => (cfg.preset = v)),
-          selectInput('Espaciado (gap)', cfg.gap ?? 'md', GAP_OPTIONS, (v) => (cfg.gap = v)),
+          selectInput('Preset de layout', cfg.preset ?? 'full', PRESET_OPTIONS, (v) => (ensureActiveScopeCfg().preset = v)),
+          selectInput('Espaciado (gap cards)', cfg.gap ?? blockCfg.gap ?? 'md', GAP_OPTIONS, (v) => (ensureActiveScopeCfg().gap = v)),
           selectInput(
             'Columnas mobile',
-            cfg.cols_mobile ?? 2,
+            cfg.cols_mobile ?? blockCfg.cols_mobile ?? 2,
             [
               { value: 1, label: '1 columna' },
               { value: 2, label: '2 columnas' },
             ],
-            (v) => (cfg.cols_mobile = v),
+            (v) => (ensureActiveScopeCfg().cols_mobile = v),
             { numeric: true },
           ),
           selectInput(
             'Columnas desktop',
-            cfg.cols_desktop ?? 4,
+            cfg.cols_desktop ?? blockCfg.cols_desktop ?? 4,
             [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n} columna${n > 1 ? 's' : ''}` })),
-            (v) => (cfg.cols_desktop = v),
+            (v) => (ensureActiveScopeCfg().cols_desktop = v),
             { numeric: true },
           ),
         );
         bBox.appendChild(grid);
+
+        if (!activeCatId && blockCats.length > 1) {
+          bBox.appendChild(
+            selectInput(
+              'Separación entre categorías del bloque',
+              blockCfg.category_gap ?? 'md',
+              GAP_OPTIONS,
+              (v) => (blockCfg.category_gap = v),
+            ),
+          );
+        }
         editorBody.appendChild(bBox);
 
-        // Per-block product card overrides
+        // Per-block or per-category product card overrides
         if (!data.cards) data.cards = {};
         if (!data.cards.blocks) data.cards.blocks = {};
+        if (!data.cards.categories) data.cards.categories = {};
+        const cardBucket = activeCatId ? data.cards.categories : data.cards.blocks;
+        const cardBucketKey = activeCatId ? activeCatId : blockId;
         const blockProdOpts = [
-          { value: '', label: 'Usar diseño global' },
+          { value: '', label: activeCatId ? 'Heredar del bloque / global' : 'Usar diseño global' },
           ...(state.cardCatalog.product || []).map((k) => ({ value: k, label: k })),
         ];
         const blockStateLabels = {
@@ -1517,10 +1741,15 @@ import './studio.css';
           'range-with-image': 'Por tamaños con foto',
           'range-no-image': 'Por tamaños sin foto',
         };
-        const { box: bCardsBox } = card(`Tarjetas de ${blockId}`, 'Opcional: sobrescribe el diseño global sólo para este bloque');
+        const { box: bCardsBox } = card(
+          activeCatId ? `Tarjetas de ${activeCatObj?.name ?? activeCatId}` : `Tarjetas de ${blockId}`,
+          activeCatId
+            ? 'Opcional: sobrescribe el diseño del bloque sólo para esta categoría'
+            : 'Opcional: sobrescribe el diseño global sólo para este bloque',
+        );
         const bCardsGrid = el('div', 'grid grid-cols-2 gap-2');
         (state.cardCatalog.productStates || []).forEach((stKey) => {
-          const currentVal = data.cards.blocks[blockId]?.[stKey] ?? '';
+          const currentVal = cardBucket[cardBucketKey]?.[stKey] ?? '';
           bCardsGrid.appendChild(
             selectInput(
               blockStateLabels[stKey] || stKey,
@@ -1528,15 +1757,15 @@ import './studio.css';
               blockProdOpts,
               (v) => {
                 if (v === undefined) {
-                  if (data.cards.blocks[blockId]) {
-                    delete data.cards.blocks[blockId][stKey];
-                    if (Object.keys(data.cards.blocks[blockId]).length === 0) {
-                      delete data.cards.blocks[blockId];
+                  if (cardBucket[cardBucketKey]) {
+                    delete cardBucket[cardBucketKey][stKey];
+                    if (Object.keys(cardBucket[cardBucketKey]).length === 0) {
+                      delete cardBucket[cardBucketKey];
                     }
                   }
                 } else {
-                  if (!data.cards.blocks[blockId]) data.cards.blocks[blockId] = {};
-                  data.cards.blocks[blockId][stKey] = v;
+                  if (!cardBucket[cardBucketKey]) cardBucket[cardBucketKey] = {};
+                  cardBucket[cardBucketKey][stKey] = v;
                 }
               },
               { emptyAsUndefined: true },
@@ -1546,13 +1775,18 @@ import './studio.css';
         bCardsBox.appendChild(bCardsGrid);
         editorBody.appendChild(bCardsBox);
 
-        // Decorations section
-        const { box: decBox, head: decHead } = card(`Decoraciones de ${blockId}`, 'Imagen suelta, grupo de capas o carril vertical');
+        // Decorations section (block-level or per-category!)
+        const activeDecorations = Array.isArray(cfg.decorations) ? cfg.decorations : [];
+        const { box: decBox, head: decHead } = card(
+          activeCatId ? `Decoraciones de ${activeCatObj?.name ?? activeCatId}` : `Decoraciones de ${blockId}`,
+          'Imagen suelta, grupo de capas o carril vertical',
+        );
         const addBtns = el('div', 'flex gap-1 flex-wrap justify-end');
         addBtns.append(
           smallAddBtn('+ Imagen', () => {
-            cfg.decorations.push({
-              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+            const targetCfg = ensureActiveScopeCfg();
+            targetCfg.decorations.push({
+              slot: targetCfg.preset === 'decor-left' ? 'left' : 'right',
               type: 'image',
               src: '/images/decorators/',
               alt: '',
@@ -1566,8 +1800,9 @@ import './studio.css';
             renderActiveEditor();
           }),
           smallAddBtn('+ Grupo', () => {
-            cfg.decorations.push({
-              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+            const targetCfg = ensureActiveScopeCfg();
+            targetCfg.decorations.push({
+              slot: targetCfg.preset === 'decor-left' ? 'left' : 'right',
               type: 'group',
               images: [
                 {
@@ -1584,8 +1819,9 @@ import './studio.css';
             renderActiveEditor();
           }),
           smallAddBtn('+ Rail', () => {
-            cfg.decorations.push({
-              slot: cfg.preset === 'decor-left' ? 'left' : 'right',
+            const targetCfg = ensureActiveScopeCfg();
+            targetCfg.decorations.push({
+              slot: targetCfg.preset === 'decor-left' ? 'left' : 'right',
               type: 'rail',
               items: [],
             });
@@ -1595,25 +1831,27 @@ import './studio.css';
         );
         decHead.appendChild(addBtns);
 
-        if (!cfg.decorations.length) {
-          const empty = el('p', 'text-xs text-zinc-500 italic');
-          empty.textContent = 'Este bloque no tiene decoraciones configuradas.';
+        if (!activeDecorations.length) {
+          const empty = el('p', 'text-xs text-lavender/80 italic');
+          empty.textContent = activeCatId
+            ? 'Esta categoría no tiene decoraciones propias configuradas.'
+            : 'Este bloque no tiene decoraciones configuradas.';
           decBox.appendChild(empty);
         }
 
-        cfg.decorations.forEach((dec, dIdx) => {
-          const decKey = `${blockId}:${dIdx}`;
+        activeDecorations.forEach((dec, dIdx) => {
+          const decKey = `${activeScope}:${dIdx}`;
           const isSelectedCard =
             state.selectedDecorKey === decKey ||
             (dec.type === 'group' && state.selectedDecorKey?.startsWith(`${decKey}:`));
           const ringClass = isSelectedCard
             ? state.viewportMode === 'mobile'
-              ? ' ring-2 ring-cyan-400/80'
-              : ' ring-2 ring-amber-500/80'
+              ? ' ring-2 ring-brand'
+              : ' ring-2 ring-accent'
             : '';
           const dCard = el(
             'div',
-            `rounded-lg border border-zinc-800 bg-zinc-900/70 p-3 space-y-2.5${ringClass}`,
+            `rounded-lg border border-plum-border bg-plum-input p-3 space-y-2.5${ringClass}`,
             { 'data-studio-card': decKey },
           );
           const top = el('div', 'flex items-center justify-between cursor-pointer');
@@ -1623,17 +1861,17 @@ import './studio.css';
             } else if (dec.type === 'group' && dec.images.length > 0) {
               state.selectedDecorKey = `${decKey}:0`;
             }
-            canvas.scrollToDecor(blockId, dIdx);
+            canvas.scrollToDecor(activeScope, dIdx);
             canvas.updateHud();
             renderActiveEditor();
           });
-          const lbl = el('span', 'text-xs font-semibold text-amber-300');
+          const lbl = el('span', 'text-xs font-semibold text-accent');
           lbl.textContent =
             dec.type === 'image' ? 'Imagen decorativa' : dec.type === 'group' ? `Grupo (${dec.images.length} capas)` : `Carril vertical (${dec.items.length} imgs)`;
           top.append(
             lbl,
             iconBtn('×', 'Quitar decoración', false, () => {
-              cfg.decorations.splice(dIdx, 1);
+              ensureActiveScopeCfg().decorations.splice(dIdx, 1);
               if (state.selectedDecorKey?.startsWith(decKey)) state.selectedDecorKey = null;
               markDirty();
               renderActiveEditor();
@@ -1642,14 +1880,14 @@ import './studio.css';
           dCard.appendChild(top);
           dCard.appendChild(selectInput('Ubicación (slot)', dec.slot, SLOT_OPTIONS, (v) => (dec.slot = v)));
 
-          const visRow = el('div', 'grid grid-cols-2 gap-2 rounded-lg border border-zinc-800/80 bg-zinc-950/60 px-2.5 py-2');
+          const visRow = el('div', 'grid grid-cols-2 gap-2 rounded-lg border border-plum-border bg-plum px-2.5 py-2');
           visRow.append(
             toggleInput(
               'Visible en Desktop',
               dec.show_desktop !== false,
               (v) => {
                 dec.show_desktop = v;
-                canvas.applyDecorationVisibility(blockId, dIdx);
+                canvas.applyDecorationVisibility(activeScope, dIdx);
               },
               { liveOnly: true },
             ),
@@ -1658,7 +1896,7 @@ import './studio.css';
               dec.show_mobile === true,
               (v) => {
                 dec.show_mobile = v;
-                canvas.applyDecorationVisibility(blockId, dIdx);
+                canvas.applyDecorationVisibility(activeScope, dIdx);
                 renderActiveEditor();
               },
               { liveOnly: true },
@@ -1667,18 +1905,18 @@ import './studio.css';
           dCard.appendChild(visRow);
 
           if (state.viewportMode === 'mobile' && dec.show_mobile !== true) {
-            const notice = el('div', 'flex items-center justify-between gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/40 px-2.5 py-1.5 text-[11px] text-cyan-200');
+            const notice = el('div', 'flex items-center justify-between gap-2 rounded-lg border border-brand/50 bg-brand/20 px-2.5 py-1.5 text-[11px] text-warm');
             const msg = el('span');
             msg.textContent = 'Oculto en Mobile (<768px)';
             const enableBtn = el(
               'button',
-              'shrink-0 rounded bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer',
+              'shrink-0 rounded bg-brand px-2 py-0.5 text-[10px] font-semibold text-warm hover:bg-brand-soft cursor-pointer',
               { type: 'button' },
             );
             enableBtn.textContent = 'Activar en Mobile';
             enableBtn.addEventListener('click', () => {
               dec.show_mobile = true;
-              canvas.applyDecorationVisibility(blockId, dIdx);
+              canvas.applyDecorationVisibility(activeScope, dIdx);
               markDirty(state.activeTab, { liveOnly: true });
               renderActiveEditor();
             });
@@ -1688,7 +1926,7 @@ import './studio.css';
 
           const appendResponsivePos = (host, target, bindDecorKey) => {
             const mode = state.viewportMode;
-            const vpBar = el('div', 'grid grid-cols-2 gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-[11px] font-medium');
+            const vpBar = el('div', 'grid grid-cols-2 gap-1 rounded-lg border border-plum-border bg-plum-deep p-1 text-[11px] font-medium');
             ['desktop', 'mobile'].forEach((vp) => {
               const active = mode === vp;
               const btn = el(
@@ -1696,9 +1934,9 @@ import './studio.css';
                 'rounded py-1 transition-colors cursor-pointer ' +
                   (active
                     ? vp === 'mobile'
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'bg-zinc-800 text-amber-300'
-                    : 'text-zinc-400 hover:text-zinc-200'),
+                      ? 'bg-brand/30 text-warm'
+                      : 'bg-plum-mid text-accent'
+                    : 'text-lavender hover:text-warm'),
                 { type: 'button' },
               );
               btn.textContent = vp === 'desktop' ? 'Posición Desktop' : 'Posición Mobile';
@@ -1714,15 +1952,15 @@ import './studio.css';
               'span',
               'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ' +
                 (mode === 'mobile'
-                  ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
-                  : 'border-amber-500/40 bg-amber-500/10 text-amber-300'),
+                  ? 'border-brand bg-brand/20 text-warm'
+                  : 'border-accent/60 bg-accent/15 text-accent'),
             );
             pill.textContent = mode === 'mobile' ? 'Editando Mobile (<768px)' : 'Editando Desktop (≥768px)';
 
             const otherMode = mode === 'mobile' ? 'desktop' : 'mobile';
             const copyBtn = el(
               'button',
-              'rounded border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer',
+              'rounded border border-plum-border bg-plum-mid px-2 py-0.5 text-[10px] font-medium text-warm hover:bg-brand/30 cursor-pointer',
               { type: 'button' },
             );
             copyBtn.textContent = mode === 'mobile' ? 'Copiar de Desktop' : 'Copiar de Mobile';
@@ -1828,26 +2066,26 @@ import './studio.css';
             dCard.appendChild(addLayer);
 
             dec.images.forEach((img, lIdx) => {
-              const layerKey = `${blockId}:${dIdx}:${lIdx}`;
+              const layerKey = `${activeScope}:${dIdx}:${lIdx}`;
               const layerRing =
                 state.selectedDecorKey === layerKey
                   ? state.viewportMode === 'mobile'
-                    ? ' ring-1 ring-cyan-400'
-                    : ' ring-1 ring-amber-400'
+                    ? ' ring-1 ring-brand'
+                    : ' ring-1 ring-accent'
                   : '';
               const lBox = el(
                 'div',
-                `rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 space-y-2${layerRing}`,
+                `rounded-lg border border-plum-border bg-plum p-2.5 space-y-2${layerRing}`,
                 { 'data-studio-card': layerKey },
               );
               const lTop = el('div', 'flex items-center justify-between cursor-pointer');
               lTop.addEventListener('click', () => {
                 state.selectedDecorKey = layerKey;
-                canvas.scrollToDecor(blockId, dIdx);
+                canvas.scrollToDecor(activeScope, dIdx);
                 canvas.updateHud();
                 renderActiveEditor();
               });
-              const lTitle = el('span', 'text-[11px] font-semibold text-zinc-300');
+              const lTitle = el('span', 'text-[11px] font-semibold text-warm/90');
               lTitle.textContent = `Capa #${lIdx + 1}`;
               lTop.append(
                 lTitle,
@@ -1882,9 +2120,9 @@ import './studio.css';
               }),
             );
             dec.items.forEach((url, rIdx) => {
-              const rRow = el('div', 'flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-1.5');
-              const img = el('img', 'h-8 w-8 rounded object-contain bg-zinc-900 shrink-0', { src: url, alt: '' });
-              const txt = el('span', 'flex-1 truncate text-[11px] text-zinc-300');
+              const rRow = el('div', 'flex items-center gap-2 rounded-lg border border-plum-border bg-plum-deep p-1.5');
+              const img = el('img', 'h-8 w-8 rounded object-contain bg-plum shrink-0', { src: url, alt: '' });
+              const txt = el('span', 'flex-1 truncate text-[11px] text-warm/90');
               txt.textContent = url;
               rRow.append(
                 img,
@@ -1951,7 +2189,7 @@ import './studio.css';
 
         // Add block bar
         const addBar = el('div', 'flex items-center gap-2');
-        const addSel = el('select', 'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100');
+        const addSel = el('select', 'flex-1 rounded-lg border border-plum-border bg-plum-deep px-2.5 py-1.5 text-xs text-warm');
         ['hero', 'promotions', 'recommended', 'media', 'banner', 'flyer', 'video', 'nav-cards'].forEach((t) => {
           const o = el('option', '', { value: t });
           o.textContent = `Bloque: ${t}`;
@@ -2015,7 +2253,7 @@ import './studio.css';
                       }),
                     );
                   } else {
-                    const vBox = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 space-y-2');
+                    const vBox = el('div', 'rounded-lg border border-plum-border bg-plum/60 p-2.5 space-y-2');
                     vBox.append(
                       toggleInput('Video de fondo activo', block.background_video.enabled !== false, (v) => (block.background_video.enabled = v)),
                       assetInput('Archivo de video', block.background_video.src, (v) => (block.background_video.src = v || ''), { folder: '', kind: 'video' }),
@@ -2109,9 +2347,9 @@ import './studio.css';
                     }),
                   );
                   (block.cards || []).forEach((c, cIdx) => {
-                    const cBox = el('div', 'rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 space-y-2');
+                    const cBox = el('div', 'rounded-lg border border-plum-border bg-plum/60 p-2.5 space-y-2');
                     const top = el('div', 'flex justify-between items-center');
-                    const t = el('span', 'text-[11px] font-semibold text-zinc-200');
+                    const t = el('span', 'text-[11px] font-semibold text-warm');
                     t.textContent = c.title || c.id;
                     top.append(
                       t,
@@ -2216,7 +2454,7 @@ import './studio.css';
         editorBody.appendChild(metaBox);
 
         const addBar = el('div', 'flex items-center gap-2');
-        const addSel = el('select', 'flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100');
+        const addSel = el('select', 'flex-1 rounded-lg border border-plum-border bg-plum-deep px-2.5 py-1.5 text-xs text-warm');
         ['link', 'banner', 'video', 'product-carousel', 'gallery-grid', 'divider'].forEach((t) => {
           const o = el('option', '', { value: t });
           o.textContent = `Bloque: ${t}`;
@@ -2338,22 +2576,47 @@ import './studio.css';
         saveBtn.disabled = true;
         saveBtn.textContent = 'Guardando…';
         try {
-          const res = await fetch(`/__dev-studio/config/${tab}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state[tab]),
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok) {
-            const details = Array.isArray(data.issues) ? `\n${data.issues.join('\n')}` : '';
-            showError(`${data.error || 'Error al guardar.'}${details}`);
-            updateStatus('Error');
-            showToast('Revisá los errores de validación', 'error');
-            return;
+          const savedFiles = [];
+          const shouldSaveTheme = tab !== 'theme' || state.dirty.theme || !state.dirty.tokens;
+          if (shouldSaveTheme) {
+            const res = await fetch(`/__dev-studio/config/${tab}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(state[tab]),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              const details = Array.isArray(data.issues) ? `\n${data.issues.join('\n')}` : '';
+              showError(`${data.error || 'Error al guardar.'}${details}`);
+              updateStatus('Error');
+              showToast('Revisá los errores de validación', 'error');
+              return;
+            }
+            state.dirty[tab] = false;
+            savedFiles.push(data.file);
           }
-          state.dirty[tab] = false;
+
+          if (tab === 'theme' && state.dirty.tokens) {
+            const tRes = await fetch('/__dev-studio/tokens', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ colors: state.tokenDraft }),
+            });
+            const tData = await tRes.json();
+            if (!tRes.ok || !tData.ok) {
+              showError(tData.error || 'Error al guardar colores.');
+              updateStatus('Error');
+              showToast('Error al guardar colores', 'error');
+              return;
+            }
+            state.tokens = tData.colors || state.tokens;
+            state.tokenDraft = {};
+            state.dirty.tokens = false;
+            savedFiles.push(tData.file);
+          }
+
           updateStatus('Guardado');
-          showToast(`Guardado ${data.file}`);
+          showToast(`Guardado ${savedFiles.join(' + ')}`);
           reloadPreview();
         } catch (err) {
           showError(err.message || String(err));
@@ -2371,20 +2634,28 @@ import './studio.css';
         clearTimeout(draftTimers[tab]);
         draftTimers[tab] = null;
         try {
-          const res = await fetch(`/__dev-studio/draft/${tab}/reset`, { method: 'POST' });
-          const data = await res.json();
-          if (!res.ok || !data.ok) {
-            showToast(data.error || 'No se pudo descartar.', 'error');
-            return;
+          if (state.dirty[tab]) {
+            const res = await fetch(`/__dev-studio/draft/${tab}/reset`, { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              showToast(data.error || 'No se pudo descartar.', 'error');
+              return;
+            }
+            state[tab] = data.data;
+            state.dirty[tab] = false;
           }
-          state[tab] = data.data;
-          state.dirty[tab] = false;
+          if (tab === 'theme' && state.dirty.tokens) {
+            state.tokenDraft = {};
+            state.dirty.tokens = false;
+            const restore = Object.fromEntries((state.tokens || []).map((t) => [t.key, t.value]));
+            canvas.applyColorTokens(restore);
+          }
           state.selectedDecorKey = null;
           showError('');
           updateStatus();
           renderActiveEditor();
           reloadPreview();
-          showToast(`Restaurado ${tab}.json desde disco`);
+          showToast(`Cambios descartados en ${tab}`);
         } catch (err) {
           showToast(err.message || 'Error al descartar', 'error');
         }
@@ -2424,7 +2695,15 @@ import './studio.css';
           state.theme = data.theme;
           state.landing = data.landing;
           state.enlaces = data.enlaces;
-          state.dirty = data.dirty || { theme: false, landing: false, enlaces: false };
+          state.tokens = data.tokens?.colors || [];
+          state.tokenDraft = {};
+          state.dirty = {
+            theme: false,
+            landing: false,
+            enlaces: false,
+            ...(data.dirty || {}),
+            tokens: false,
+          };
           state.apiCache = data.apiCache || state.apiCache;
           state.menuBlocks = data.menuBlocks || [];
           state.cardCatalog = data.cardCatalog || state.cardCatalog;

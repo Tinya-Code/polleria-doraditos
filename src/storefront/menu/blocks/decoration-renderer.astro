@@ -12,12 +12,14 @@ import type {
 
 interface Props {
   blockId?: string;
+  studioScope?: string;
   itemIndices?: number[];
   items?: DecorationItem[];
   defaultContainerClass?: string;
 }
 
-const { blockId, itemIndices, items = [], defaultContainerClass = '' } = Astro.props;
+const { blockId, studioScope, itemIndices, items = [], defaultContainerClass = '' } = Astro.props;
+const scope = studioScope ?? blockId;
 const isDev = import.meta.env.DEV;
 
 type PositionableImage = DecorationPosition & {
@@ -130,16 +132,16 @@ function resolveContainerClass(
   items.map((item, i) => {
     const origIdx = itemIndices?.[i] ?? i;
     const studioContainerAttrs =
-      isDev && blockId
+      isDev && scope
         ? {
-            'data-studio-dec-container': `${blockId}:${origIdx}`,
+            'data-studio-dec-container': `${scope}:${origIdx}`,
             'data-studio-slot': item.slot,
           }
         : {};
     const studioImageAttrs =
-      isDev && blockId
+      isDev && scope
         ? {
-            'data-studio-dec': `${blockId}:${origIdx}`,
+            'data-studio-dec': `${scope}:${origIdx}`,
             'data-studio-slot': item.slot,
           }
         : {};
@@ -198,9 +200,9 @@ function resolveContainerClass(
                 ? 'dec-positioned object-contain will-change-transform transition-transform duration-75 ease-out pointer-events-none select-none'
                 : 'h-full md:h-auto');
             const studioLayerAttrs =
-              isDev && blockId
+              isDev && scope
                 ? {
-                    'data-studio-dec': `${blockId}:${origIdx}:${lIdx}`,
+                    'data-studio-dec': `${scope}:${origIdx}:${lIdx}`,
                     'data-studio-slot': item.slot,
                   }
                 : {};

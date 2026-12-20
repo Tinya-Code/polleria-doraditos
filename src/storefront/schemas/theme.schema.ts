@@ -125,9 +125,17 @@ export const menuDefaultLayoutSchema = z
   })
   .strict();
 
-export const blockLayoutConfigSchema = menuDefaultLayoutSchema
+export const categoryBlockLayoutConfigSchema = menuDefaultLayoutSchema
   .extend({
     decorations: z.array(decorationItemSchema).optional(),
+  })
+  .strict();
+
+export const blockLayoutConfigSchema = menuDefaultLayoutSchema
+  .extend({
+    category_gap: gapSchema.optional(),
+    decorations: z.array(decorationItemSchema).optional(),
+    categories: z.record(z.string(), categoryBlockLayoutConfigSchema).optional(),
   })
   .strict();
 
@@ -143,6 +151,7 @@ const themePageSchema = z
   .object({
     background: z.string(),
     header_bg: z.string().nullable(),
+    header_bg_mobile: z.string().nullable().optional(),
     footer_bg: z.string().nullable(),
   })
   .strict();

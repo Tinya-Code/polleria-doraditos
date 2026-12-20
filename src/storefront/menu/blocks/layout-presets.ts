@@ -1,4 +1,5 @@
 import type {
+  CategoryBlockLayoutConfig,
   DecorationItem,
   MenuBlockLayoutConfig,
   MenuDefaultLayout,
@@ -78,7 +79,28 @@ export const CARD_GAPS: Record<'sm' | 'md' | 'lg', string> = {
   lg: 'gap-8 md:gap-10',
 };
 
+export const CATEGORY_STACK_GAPS: Record<'sm' | 'md' | 'lg', string> = {
+  sm: 'gap-8',
+  md: 'gap-12',
+  lg: 'gap-20',
+};
+
 export interface ResolvedBlockLayout {
+  preset: MenuLayoutPreset;
+  colsMobile: 1 | 2;
+  colsDesktop: 1 | 2 | 3 | 4 | 5;
+  gap: 'sm' | 'md' | 'lg';
+  categoryGapClass: string;
+  outerClass: string;
+  categorySectionClass: string;
+  cardsClass: string;
+  decorContainerClass: string;
+  decorations: DecorationItem[];
+  categories: Record<string, CategoryBlockLayoutConfig>;
+}
+
+export interface ResolvedCategoryLayout {
+  hasCustomLayout: boolean;
   preset: MenuLayoutPreset;
   outerClass: string;
   categorySectionClass: string;
@@ -112,6 +134,7 @@ export function resolveBlockLayout(
   const mobileCols = config.cols_mobile ?? defaultLayout?.cols_mobile ?? 2;
   const desktopCols = config.cols_desktop ?? defaultLayout?.cols_desktop ?? 4;
   const gap = config.gap ?? defaultLayout?.gap ?? 'md';
+  const categoryGap = config.category_gap ?? 'md';
 
   const cardsClass = [
     MOBILE_COLS[mobileCols] ?? MOBILE_COLS[2],
@@ -120,6 +143,50 @@ export function resolveBlockLayout(
   ].join(' ');
 
   return {
+    preset,
+    colsMobile: mobileCols,
+    colsDesktop: desktopCols,
+    gap,
+    categoryGapClass: CATEGORY_STACK_GAPS[categoryGap] ?? CATEGORY_STACK_GAPS.md,
+    outerClass: presetClasses.outer,
+    categorySectionClass: presetClasses.section,
+    cardsClass,
+    decorContainerClass: presetClasses.decor,
+    decorations,
+    categories: config.categories ?? {},
+  };
+}
+
+/**
+ * Resolves per-category layout & decoration overrides inside a MenuBlock,
+ * inheriting card columns & gap from the parent block when omitted.
+ */
+export function resolveCategoryLayout(
+  catEntry?: CategoryBlockLayoutConfig,
+  blockResolved?: ResolvedBlockLayout,
+  defaultLayout?: MenuDefaultLayout,
+): ResolvedCategoryLayout {
+  const decorations: DecorationItem[] = catEntry?.decorations ?? [];
+  const hasExplicitPreset = Boolean(catEntry?.preset && catEntry.preset !== 'full');
+  const hasDecorations = decorations.length > 0;
+  const preset: MenuLayoutPreset =
+    catEntry?.preset ?? (hasDecorations ? 'decor-right' : 'full');
+  const presetClasses = LAYOUT_PRESETS[preset] ?? LAYOUT_PRESETS.full;
+
+  const mobileCols =
+    catEntry?.cols_mobile ?? blockResolved?.colsMobile ?? defaultLayout?.cols_mobile ?? 2;
+  const desktopCols =
+    catEntry?.cols_desktop ?? blockResolved?.colsDesktop ?? defaultLayout?.cols_desktop ?? 4;
+  const gap = catEntry?.gap ?? blockResolved?.gap ?? defaultLayout?.gap ?? 'md';
+
+  const cardsClass = [
+    MOBILE_COLS[mobileCols] ?? MOBILE_COLS[2],
+    DESKTOP_COLS[desktopCols] ?? DESKTOP_COLS[4],
+    CARD_GAPS[gap] ?? CARD_GAPS.md,
+  ].join(' ');
+
+  return {
+    hasCustomLayout: hasDecorations || hasExplicitPreset,
     preset,
     outerClass: presetClasses.outer,
     categorySectionClass: presetClasses.section,

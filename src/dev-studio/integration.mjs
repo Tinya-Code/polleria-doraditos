@@ -129,6 +129,66 @@ function resolveInside(baseDir, ...segments) {
   return target;
 }
 
+const COLOR_TOKEN_KEY_RE = /^--color-[a-z0-9-]+$/;
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+async function readColorTokens(tokensPath) {
+  let css = '';
+  try {
+    css = await fs.readFile(tokensPath, 'utf8');
+  } catch {
+    return [];
+  }
+  const themeMatch = css.match(/@theme\s*\{([\s\S]*?)\}/);
+  if (!themeMatch) return [];
+  const body = themeMatch[1];
+  const tokens = [];
+  const lineRe = /^\s*(--color-[a-z0-9-]+)\s*:\s*([^;]+);\s*(?:\/\*\s*([\s\S]*?)\s*\*\/)?/gm;
+  let m;
+  while ((m = lineRe.exec(body)) !== null) {
+    tokens.push({
+      key: m[1].trim(),
+      value: m[2].trim(),
+      comment: m[3] ? m[3].trim() : '',
+    });
+  }
+  return tokens;
+}
+
+async function writeColorTokens(tokensPath, colorsObj) {
+  if (!colorsObj || typeof colorsObj !== 'object' || Array.isArray(colorsObj)) {
+    throw new Error('Formato inválido: se esperaba un objeto { colors: { "--color-...": "#..." } }.');
+  }
+  const entries = Object.entries(colorsObj);
+  for (const [key, val] of entries) {
+    if (!COLOR_TOKEN_KEY_RE.test(key)) {
+      throw new Error(`Token no permitido: "${key}". Solo se pueden editar variables --color-*.`);
+    }
+    if (typeof val !== 'string' || !HEX_COLOR_RE.test(val.trim())) {
+      throw new Error(`Valor hexadecimal inválido para "${key}": "${val}".`);
+    }
+  }
+
+  const css = await fs.readFile(tokensPath, 'utf8');
+  const themeMatch = css.match(/(@theme\s*\{)([\s\S]*?)(\})/);
+  if (!themeMatch) {
+    throw new Error('No se encontró el bloque @theme { ... } en src/styles/tokens.css.');
+  }
+
+  const updates = new Map(entries.map(([k, v]) => [k, v.trim()]));
+  const updatedBody = themeMatch[2].replace(
+    /^(\s*)(--color-[a-z0-9-]+)(\s*:\s*)([^;]+)(;)/gm,
+    (full, indent, key, sep, oldVal, semi) => {
+      if (!updates.has(key)) return full;
+      return `${indent}${key}${sep}${updates.get(key)}${semi}`;
+    },
+  );
+
+  const nextCss = css.replace(themeMatch[0], `${themeMatch[1]}${updatedBody}${themeMatch[3]}`);
+  await fs.writeFile(tokensPath, nextCss, 'utf8');
+  return readColorTokens(tokensPath);
+}
+
 function invalidateConfigModules(server, filePaths) {
   for (const filePath of filePaths) {
     const mods = server.moduleGraph.getModulesByFile(path.resolve(filePath));
@@ -177,6 +237,7 @@ export function devStudio() {
                   const projectRoot = server.config.root || process.cwd();
                   const configDir = path.join(projectRoot, 'src', 'data', 'config');
                   const menuPath = path.join(projectRoot, 'src', 'data', 'api', 'menu.json');
+                  const tokensPath = path.join(projectRoot, 'src', 'styles', 'tokens.css');
                   const endpointsPath = path.join(projectRoot, 'src', 'storefront', 'data', 'endpoints.js');
                   const imagesDir = path.join(projectRoot, 'public', 'images');
                   const devApiCache = createDevApiCache(projectRoot);
@@ -201,23 +262,41 @@ export function devStudio() {
 
                     try {
                       if (req.method === 'GET' && pathname === '/__dev-studio/state') {
-                        const [diskTheme, diskLanding, diskEnlaces, menu, media] = await Promise.all([
+                        const [diskTheme, diskLanding, diskEnlaces, fallbackMenu, media, colors] = await Promise.all([
                           readJsonFile(path.join(configDir, 'theme.json'), { data: {} }),
                           readJsonFile(path.join(configDir, 'landing.json'), { meta: {}, blocks: [] }),
                           readJsonFile(path.join(configDir, 'enlaces.json'), { meta: {}, blocks: [] }),
                           readJsonFile(menuPath, { data: { blocks: [] } }),
                           scanMediaLibrary(imagesDir),
+                          readColorTokens(tokensPath),
                         ]);
 
                         const theme = devDrafts[draftKey('theme')] ?? diskTheme;
                         const landing = devDrafts[draftKey('landing')] ?? diskLanding;
                         const enlaces = devDrafts[draftKey('enlaces')] ?? diskEnlaces;
 
-                        const rawBlocks = Array.isArray(menu?.data?.blocks) ? menu.data.blocks : [];
+                        let rawBlocks = Array.isArray(fallbackMenu?.data?.blocks)
+                          ? fallbackMenu.data.blocks
+                          : [];
+                        try {
+                          const menuSvc = await server.ssrLoadModule(
+                            '/src/storefront/services/menu.service.js',
+                          );
+                          const liveMenu = await menuSvc.getMenu();
+                          if (Array.isArray(liveMenu?.blocks) && liveMenu.blocks.length > 0) {
+                            rawBlocks = liveMenu.blocks;
+                          }
+                        } catch {
+                          // Fall back to local src/data/api/menu.json if remote API fails.
+                        }
+
                         const byId = new Map(
                           rawBlocks.map((b) => [
                             b.id,
-                            (b.categories ?? []).map((c) => c.name || c.id),
+                            (b.categories ?? []).map((c) => ({
+                              id: String(c.id || ''),
+                              name: String(c.name || c.id || ''),
+                            })),
                           ]),
                         );
                         const menuBlocks = FIXED_MENU_BLOCKS.map((id) => ({
@@ -239,6 +318,7 @@ export function devStudio() {
                           theme,
                           landing,
                           enlaces,
+                          tokens: { colors },
                           dirty: {
                             theme: Object.prototype.hasOwnProperty.call(devDrafts, draftKey('theme')),
                             landing: Object.prototype.hasOwnProperty.call(devDrafts, draftKey('landing')),
@@ -249,6 +329,25 @@ export function devStudio() {
                           cardCatalog,
                           assets: media.assets,
                           folders: media.folders,
+                        });
+                      }
+
+                      if (req.method === 'POST' && pathname === '/__dev-studio/tokens') {
+                        const body = await readBody(req);
+                        let colors;
+                        try {
+                          colors = await writeColorTokens(tokensPath, body?.colors);
+                        } catch (err) {
+                          return sendJson(res, 400, {
+                            ok: false,
+                            error: err instanceof Error ? err.message : String(err),
+                          });
+                        }
+                        invalidateConfigModules(server, [tokensPath]);
+                        return sendJson(res, 200, {
+                          ok: true,
+                          file: 'src/styles/tokens.css',
+                          colors,
                         });
                       }
 

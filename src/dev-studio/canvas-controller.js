@@ -50,7 +50,8 @@ function positionVars(pos, slot, prefix) {
 }
 
 /**
- * Parse `'block-1:0'` or `'block-1:0:2'` against `theme` state.
+ * Parse `'block-1:0'`, `'block-1:0:2'`, `'block-1@cat-id:0'`, or `'block-1@cat-id:0:2'`
+ * against `theme` state.
  * @param {any} theme
  * @param {string | null | undefined} decorKey
  */
@@ -59,21 +60,27 @@ export function resolveDecorTarget(theme, decorKey) {
   const parts = String(decorKey).split(':');
   if (parts.length < 2) return null;
 
-  const blockId = parts[0];
+  const scope = parts[0];
   const dIdx = Number(parts[1]);
   const lIdx = parts.length >= 3 ? Number(parts[2]) : null;
   if (!Number.isInteger(dIdx) || (lIdx !== null && !Number.isInteger(lIdx))) return null;
 
+  const [blockId, categoryId = null] = scope.split('@');
   const blockEntry = theme.data.blocks[blockId];
-  const list = Array.isArray(blockEntry) ? blockEntry : blockEntry?.decorations;
+  if (!blockEntry) return null;
+
+  const list = categoryId
+    ? (!Array.isArray(blockEntry) ? blockEntry.categories?.[categoryId]?.decorations : null)
+    : (Array.isArray(blockEntry) ? blockEntry : blockEntry?.decorations);
+
   if (!Array.isArray(list) || !list[dIdx]) return null;
 
   const dec = list[dIdx];
   if (dec.type === 'image') {
-    return { blockId, dIdx, lIdx: null, dec, target: dec, slot: dec.slot || 'right' };
+    return { scope, blockId, categoryId, dIdx, lIdx: null, dec, target: dec, slot: dec.slot || 'right' };
   }
   if (dec.type === 'group' && lIdx !== null && Array.isArray(dec.images) && dec.images[lIdx]) {
-    return { blockId, dIdx, lIdx, dec, target: dec.images[lIdx], slot: dec.slot || 'right' };
+    return { scope, blockId, categoryId, dIdx, lIdx, dec, target: dec.images[lIdx], slot: dec.slot || 'right' };
   }
   return null;
 }
@@ -169,15 +176,20 @@ export function applyDecorationStyleToIframe(doc, theme, decorKey) {
 
 /**
  * Mirror `decoration-renderer.astro` visibility classes straight onto the container node.
+ * `scope` can be `'block-1'` or `'block-1@cat-id'`.
  */
-export function applyDecorationVisibilityToIframe(doc, theme, blockId, dIdx) {
+export function applyDecorationVisibilityToIframe(doc, theme, scope, dIdx) {
   if (!doc) return;
+  const [blockId, categoryId = null] = String(scope).split('@');
   const blockEntry = theme?.data?.blocks?.[blockId];
-  const list = Array.isArray(blockEntry) ? blockEntry : blockEntry?.decorations;
+  if (!blockEntry) return;
+  const list = categoryId
+    ? (!Array.isArray(blockEntry) ? blockEntry.categories?.[categoryId]?.decorations : null)
+    : (Array.isArray(blockEntry) ? blockEntry : blockEntry?.decorations);
   const item = Array.isArray(list) ? list[dIdx] : null;
   if (!item) return;
 
-  const container = doc.querySelector(`[data-studio-dec-container="${blockId}:${dIdx}"]`);
+  const container = doc.querySelector(`[data-studio-dec-container="${scope}:${dIdx}"]`);
   if (!container) return;
 
   const mobile = item.show_mobile === true;
@@ -205,20 +217,20 @@ const CANVAS_CSS = `
   body[data-studio-canvas="on"] [data-studio-dec] {
     pointer-events: auto !important;
     cursor: grab !important;
-    outline: 1.5px dashed rgba(245, 158, 11, 0.55);
+    outline: 1.5px dashed rgba(252, 173, 47, 0.65);
     outline-offset: 2px;
     user-select: none !important;
     -webkit-user-drag: none !important;
   }
   body[data-studio-canvas="on"] [data-studio-dec]:hover {
-    outline: 2px solid #f59e0b;
+    outline: 2px solid #FCAD2F;
   }
   body[data-studio-canvas="on"] [data-studio-dec-selected="1"] {
     outline: 2px solid transparent !important;
     cursor: move !important;
   }
   body[data-studio-canvas="on"] [data-studio-dec-container] {
-    outline: 1px dotted rgba(148, 163, 184, 0.35);
+    outline: 1px dotted rgba(138, 81, 223, 0.45);
   }
   #${CANVAS_HUD_ID} {
     position: fixed;
@@ -235,11 +247,11 @@ const CANVAS_CSS = `
     position: fixed;
     box-sizing: border-box;
     pointer-events: none;
-    border: 2px solid #f59e0b;
+    border: 2px solid #FCAD2F;
     border-radius: 2px;
   }
   #${CANVAS_HUD_ID}[data-mode="mobile"] .hud-box {
-    border-color: #22d3ee;
+    border-color: #8A51DF;
   }
   #${CANVAS_HUD_ID} .hud-badge {
     position: absolute;
@@ -251,26 +263,27 @@ const CANVAS_CSS = `
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.03em;
-    color: #09090b;
-    background: #f59e0b;
+    color: #140E24;
+    background: #FCAD2F;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     pointer-events: none;
   }
   #${CANVAS_HUD_ID}[data-mode="mobile"] .hud-badge {
-    background: #22d3ee;
+    color: #F9ECEB;
+    background: #8A51DF;
   }
   #${CANVAS_HUD_ID} .hud-handle {
     position: absolute;
     width: 10px;
     height: 10px;
-    background: #ffffff;
-    border: 2px solid #f59e0b;
+    background: #F9ECEB;
+    border: 2px solid #FCAD2F;
     border-radius: 2px;
     pointer-events: auto;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   }
   #${CANVAS_HUD_ID}[data-mode="mobile"] .hud-handle {
-    border-color: #22d3ee;
+    border-color: #8A51DF;
   }
   #${CANVAS_HUD_ID} .hud-handle[data-handle="nw"] { left: -5px; top: -5px; cursor: nwse-resize; }
   #${CANVAS_HUD_ID} .hud-handle[data-handle="ne"] { right: -5px; top: -5px; cursor: nesw-resize; }
@@ -443,6 +456,14 @@ export function createCanvasController({ getIframe, getState, onSelect, onMutate
     if (!doc || !win || !doc.head || !doc.body) return;
 
     ensureHud(doc);
+    const { tokenOverrides } = getState();
+    if (tokenOverrides && typeof tokenOverrides === 'object') {
+      for (const [k, v] of Object.entries(tokenOverrides)) {
+        if (k.startsWith('--color-') && typeof v === 'string') {
+          doc.documentElement.style.setProperty(k, v);
+        }
+      }
+    }
 
     const onPointerDown = (e) => {
       const { theme, viewportMode, canvasEnabled } = getState();
@@ -584,16 +605,25 @@ export function createCanvasController({ getIframe, getState, onSelect, onMutate
       applyDecorationStyleToIframe(doc, getState().theme, decorKey);
       updateHud();
     },
-    applyDecorationVisibility(blockId, dIdx) {
+    applyColorTokens(colorsMap) {
+      const doc = getDoc();
+      if (!doc || !colorsMap || typeof colorsMap !== 'object') return;
+      for (const [k, v] of Object.entries(colorsMap)) {
+        if (k.startsWith('--color-') && typeof v === 'string') {
+          doc.documentElement.style.setProperty(k, v);
+        }
+      }
+    },
+    applyDecorationVisibility(scope, dIdx) {
       const doc = getDoc();
       if (!doc) return;
-      applyDecorationVisibilityToIframe(doc, getState().theme, blockId, dIdx);
+      applyDecorationVisibilityToIframe(doc, getState().theme, scope, dIdx);
       updateHud();
     },
-    scrollToDecor(blockId, dIdx) {
+    scrollToDecor(scope, dIdx) {
       const doc = getDoc();
       if (!doc) return;
-      const container = doc.querySelector(`[data-studio-dec-container="${blockId}:${dIdx}"]`);
+      const container = doc.querySelector(`[data-studio-dec-container="${scope}:${dIdx}"]`);
       if (container) container.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
     destroy() {

@@ -9,7 +9,7 @@
 import TemplateCard from '../cards/template-card.astro';
 import TemplateSectionTitle from '../template-section-title.astro';
 import DecorationRenderer from './decoration-renderer.astro';
-import { resolveBlockLayout } from './layout-presets';
+import { resolveBlockLayout, resolveCategoryLayout } from './layout-presets';
 import type {
   CategoryCardMap,
   DecorationItem,
@@ -107,24 +107,86 @@ const hasCustomSlot = Astro.slots.has('default');
           />
         )}
 
-        {categories.map((cat) => (
-          <section
-            id={`category-${cat.id}`}
-            class={`flex flex-col scroll-mt-[140px] ${categorySectionClass}`.trim()}
-          >
-            <TemplateSectionTitle title={cat.name ?? ''} />
+        <div class={`flex flex-col ${resolved.categoryGapClass} ${categorySectionClass}`.trim()}>
+          {categories.map((cat) => {
+            const catEntry = resolved.categories?.[cat.id];
+            const catResolved = resolveCategoryLayout(catEntry, resolved, defaultLayout);
+            const catScope = blockId ? `${blockId}@${cat.id}` : undefined;
+            const catIndexed = catResolved.decorations.map((item, idx) => ({ item, idx }));
+            const catLeft = catIndexed.filter((e) => e.item.slot === 'left');
+            const catRight = catIndexed.filter((e) => e.item.slot === 'right');
+            const catExtra = catIndexed.filter((e) => e.item.slot === 'extra');
+            const catCard = resolveCategoryCard(cat);
+            const catHasDecor = catLeft.length > 0 || catRight.length > 0;
 
-            <div class={`grid ${cardsClass}`}>
-              {(cat.products ?? []).map((product) => (
-                <TemplateCard
-                  product={product}
-                  canOrder={canOrder}
-                  card={resolveCategoryCard(cat)}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
+            return catResolved.hasCustomLayout ? (
+              <div
+                id={`category-${cat.id}`}
+                data-category-scope={catScope}
+                class={`relative scroll-mt-[140px]${catHasDecor ? ' overflow-hidden' : ''}`}
+              >
+                <div class={`grid ${catResolved.outerClass}`}>
+                  {catLeft.length > 0 && (
+                    <DecorationRenderer
+                      studioScope={catScope}
+                      itemIndices={catLeft.map((e) => e.idx)}
+                      items={catLeft.map((e) => e.item)}
+                      defaultContainerClass={catResolved.decorContainerClass}
+                    />
+                  )}
+
+                  <section class={`flex flex-col ${catResolved.categorySectionClass}`.trim()}>
+                    <TemplateSectionTitle title={cat.name ?? ''} />
+                    <div class={`grid ${catResolved.cardsClass}`}>
+                      {(cat.products ?? []).map((product) => (
+                        <TemplateCard
+                          product={product}
+                          canOrder={canOrder}
+                          card={catCard}
+                        />
+                      ))}
+                    </div>
+                  </section>
+
+                  {catRight.length > 0 && (
+                    <DecorationRenderer
+                      studioScope={catScope}
+                      itemIndices={catRight.map((e) => e.idx)}
+                      items={catRight.map((e) => e.item)}
+                      defaultContainerClass={catResolved.decorContainerClass}
+                    />
+                  )}
+
+                  {catExtra.length > 0 && (
+                    <DecorationRenderer
+                      studioScope={catScope}
+                      itemIndices={catExtra.map((e) => e.idx)}
+                      items={catExtra.map((e) => e.item)}
+                    />
+                  )}
+                </div>
+              </div>
+            ) : (
+              <section
+                id={`category-${cat.id}`}
+                data-category-scope={catScope}
+                class="flex flex-col scroll-mt-[140px]"
+              >
+                <TemplateSectionTitle title={cat.name ?? ''} />
+
+                <div class={`grid ${catResolved.cardsClass}`}>
+                  {(cat.products ?? []).map((product) => (
+                    <TemplateCard
+                      product={product}
+                      canOrder={canOrder}
+                      card={catCard}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
 
         {hasRight && (
           <DecorationRenderer
